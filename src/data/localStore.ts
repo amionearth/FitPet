@@ -1,0 +1,18 @@
+import type { DataStore } from './DataStore';
+import type { AppData } from './types';
+
+const KEY = 'petfit:v1';
+const EMPTY: AppData = { profile: null, pet: null, activities: [] };
+
+export const localStore: DataStore = {
+  async read() {
+    try {
+      const saved = localStorage.getItem(KEY);
+      return saved ? { ...EMPTY, ...JSON.parse(saved) as Partial<AppData> } : EMPTY;
+    } catch {
+      return EMPTY;
+    }
+  },
+  async write(data) { localStorage.setItem(KEY, JSON.stringify(data)); },
+  async clear() { localStorage.removeItem(KEY); },
+};
