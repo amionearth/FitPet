@@ -1,0 +1,10 @@
+{
+  "name": "FitPet — Train together",
+  "short_name": "FitPet",
+  "description": "Train in real life. Grow your FitPet companion.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1114",
+  "theme_color": "#0b1114",
+  "icons": [{ "src": "/fitpet-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

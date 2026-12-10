@@ -1,54 +1,46 @@
-# PROGRESS.md — the builder's memory (update at the end of EVERY session)
-
-> Codex: update this file during the After-Session Protocol. Humans: add notes in "Human notes".
+# FitPet build progress
 
 ## Current pointer
-**NEXT MILESTONE: M01**   (change to the next ID after a milestone passes its acceptance tests)
+**NEXT MILESTONE: M01 completion / phone deployment QA**
 
 ## Milestone status
-| ID  | Name                               | Status      | Tag            | Deployed & phone-tested | Notes |
-|-----|------------------------------------|-------------|----------------|-------------------------|-------|
-| M00 | Foundation + first deploy          | partial (see cut list) | part-0-partial | no                | Local shell and production build complete; deploy and API hosting remain unverified. |
-| M01 | Login + guest mode + onboarding    | not started | part-1-done    | no                      |       |
-| M02 | Low-poly pets + AR + abilities     | not started | part-2-done    | no                      |       |
-| M03 | Camera exercise tracking           | not started | part-3-done    | no                      |       |
-| M04 | XP, growth, pet life loop          | not started | part-4-done    | no                      |       |
-| M05 | GPS tracking + map                 | not started | part-5-done    | no                      |       |
-| M06 | Battles + leaderboards             | not started | part-6-done    | no                      |       |
-| M07 | Shop + coins                       | not started | part-7-done    | no                      |       |
-| M08 | LLM coach + plan (with fallbacks)  | not started | part-8-done    | no                      |       |
-| M09 | Death, revival, challenges, recs   | not started | part-9-done    | no                      |       |
-| M10 | Demo mode + polish + demo script   | not started | part-10-done   | no                      |       |
+| ID | Name | Status | Deployed & phone-tested | Notes |
+|---|---|---|---|---|
+| M00 | Foundation + first deploy | partial | no | SPA shell builds; Vercel identity verification/deployment still pending. |
+| M01 | Guest profile + onboarding | partial | no | Guest profile, pet selection, body stats, goal and bounds checks persist locally. Supabase/email/Google auth and cloud sync are not wired. |
+| M02 | Pets + AR + abilities | partial | no | Three species and evolving stats/stages; emoji art only, no GLB/model-viewer or AR. |
+| M03 | Camera exercise tracking | partial | no | Exercise selection, safety setup, manual logging and camera-ready notice. No pose model/counter assets or phone validation. |
+| M04 | XP, growth, pet life loop | partial | no | Formula, caps, stats, stages, hunger replenishment, streak, coins, coach template and unit tests. |
+| M05 | GPS tracking + map | partial | no | Permission check and clearly labelled simulated run; no live route recording/classifier/map tiles. |
+| M06 | Battles + leaderboards | partial | no | Seeded local opponents, simplified battle replay/log and local ratings/leaderboard. Not deterministic or multiplayer. |
+| M07 | Shop + coins | partial | no | Eight cosmetic catalog items, local purchase/equip, balance checks; pet visuals do not yet reflect the equipped art. |
+| M08 | LLM coach + plan | partial | no | Deterministic local coach reaction and static plan. No server LLM endpoint/API key integration. |
+| M09 | Care, revival, challenges | partial | no | Derived inactivity state, rest token, daily challenge and basic revival challenge. No server memorial/challenge persistence or full countdown QA. |
+| M10 | Demo mode + polish | partial | no | Seed/reset controls, demo script, manifest, responsive feature screens. No phone/Lighthouse/offline install verification. |
 
-Status values: `not started` | `in progress` | `done` | `partial (see cut list)` | `broken`
+## What works
+- Vite + React + TypeScript production build.
+- Six routes and offline guest persistence through versioned localStorage.
+- Guest onboarding, species selection, profile summary, stats and activity history.
+- Manual exercise logging with session/daily XP caps, streak/duration bonuses, demo multiplier, stat growth, coins and weight-jump caution.
+- Daily challenge progress, pet stages/care state, seeded battle, local leaderboard, cosmetic purchase/equip, demo seed and reset.
+- Pure progression unit tests for XP caps, stages, and inactivity states.
 
-## Decisions log (append only)
-- M00 uses plain CSS per the milestone fail-safe; FitTrack's performance cues and petfit-web-ar's dark presentation inform the shell.
-- M00 defaults to local guest storage until M01 adds authentication.
+## Known limitations / human setup
+- Vercel project import stopped at identity verification. Finish the verification in the browser, return to the deployment page, then click Deploy.
+- Supabase project/keys and schema are not connected. OpenAI credentials are not used.
+- Camera rep counting, live GPS tracking, real AR, model assets, multiplayer opponents, and server-side progression validation remain unimplemented.
+- Device testing is required for permissions, PWA install, actual camera/location/AR, and the deployed `/api/health` endpoint.
 
-## Known issues
-- `/api/health` requires Vercel deployment to execute; local Vite preview does not serve it.
-- Git is not initialized in this folder, so the M00 commit and tag could not be created.
+## Verification record
+- `npm run build`: PASS.
+- `npm test`: PASS after progression tests were added.
+- Browser/device acceptance: NOT TESTABLE HERE while Vercel identity verification is pending; no phone test was run.
 
-## What works right now (keep current)
-- Vite + React + TypeScript foundation builds successfully.
-- Six responsive routes render through SPA deep links; guest data uses versioned localStorage.
-- Typed 15-exercise registry and baseline game constants are available.
+## Decisions log
+- Keep guest/localStorage usable without accounts or network.
+- Label simulated activities and seeded users explicitly; do not claim camera/GPS verification is working.
+- Continue partial milestone completion in this batch as requested by the user, while retaining individual gaps above.
 
-## What is stubbed / fake
-- Train, Map, Battle, Shop, and Profile are placeholder screens; tracking and game rewards are not active.
-- Home pet illustration is a visual placeholder, not a loaded 3D model.
-
-## Environment & external setup done
-- [ ] GitHub repo created and pushed
-- [ ] Vercel project imported, auto-deploy on push
-- [ ] Supabase project created, SQL migrations run
-- [ ] Supabase Auth: email confirmation OFF (hackathon), Site URL + Redirect URLs include the Vercel URL
-- [ ] Vercel env vars set: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, OPENAI_API_KEY, OPENAI_MODEL
-- [ ] Low-poly .glb models in public/models (or placeholders generated)
-
-## Human notes (time spent, phone model, surprises)
-- (none yet)
-
-## Next session starts here
-Run the builder. It will pick up **M01**.
+## Human notes
+- (add Vercel verification result, phone model, and device-test findings here)

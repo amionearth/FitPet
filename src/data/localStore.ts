@@ -3,7 +3,7 @@ import type { AppData } from './types';
 
 const KEY = 'fitpet:v1';
 const LEGACY_KEY = 'petfit:v1';
-const EMPTY: AppData = { profile: null, pet: null, activities: [] };
+const EMPTY: AppData = { profile: null, pet: null, activities: [], inventory: [], equippedItems: {}, challenge: null, demoMode: false };
 
 export const localStore: DataStore = {
   async read() {
