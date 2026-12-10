@@ -35,3 +35,38 @@ create policy "profiles_update_own" on public.profiles for update to authenticat
 
 grant select,insert,update on public.profiles to authenticated;
 revoke all on public.profiles from anon;
+
+-- Keep legacy guest data as an explicitly unverified, immutable snapshot.
+-- It is never consulted for XP, rankings, purchases, or battle results.
+create table if not exists public.guest_import_snapshots (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  payload jsonb not null check (jsonb_typeof(payload)='object'),
+  verification_status text not null default 'unverified' check (verification_status='unverified'),
+  imported_at timestamptz not null default now()
+);
+alter table public.guest_import_snapshots enable row level security;
+drop policy if exists "guest_snapshots_select_own" on public.guest_import_snapshots;
+create policy "guest_snapshots_select_own" on public.guest_import_snapshots for select to authenticated using ((select auth.uid())=user_id);
+grant select on public.guest_import_snapshots to authenticated;
+revoke insert,update,delete on public.guest_import_snapshots from anon,authenticated;
+
+create or replace function public.save_guest_snapshot(p_payload jsonb)
+returns text language plpgsql security definer set search_path=public,pg_temp as $$
+declare
+  current_user_id uuid := auth.uid();
+  inserted_rows integer;
+begin
+  if current_user_id is null then raise exception 'Authentication required' using errcode='28000'; end if;
+  if p_payload is null or jsonb_typeof(p_payload)<>'object' then raise exception 'Invalid guest snapshot' using errcode='22023'; end if;
+  if octet_length(p_payload::text)>2000000 then raise exception 'Guest snapshot exceeds the 2 MB limit' using errcode='22023'; end if;
+  if jsonb_typeof(p_payload->'activities')='array' and jsonb_array_length(p_payload->'activities')>1000 then
+    raise exception 'Guest snapshot exceeds the activity limit' using errcode='22023';
+  end if;
+  insert into public.guest_import_snapshots(user_id,payload)
+    values(current_user_id,p_payload) on conflict(user_id) do nothing;
+  get diagnostics inserted_rows=row_count;
+  if inserted_rows=1 then return 'imported_unverified'; end if;
+  return 'already_imported';
+end; $$;
+revoke all on function public.save_guest_snapshot(jsonb) from public,anon;
+grant execute on function public.save_guest_snapshot(jsonb) to authenticated;

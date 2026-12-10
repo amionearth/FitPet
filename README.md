@@ -26,7 +26,7 @@ Camera, GPS, and browser AR require HTTPS and supported device permissions. Sele
 
 Guest mode works without credentials. To enable account authentication, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project, then apply `supabase/migrations/0001_production_foundation.sql`. Configure the Supabase Auth site URL and redirect allow-list for localhost and your deployed domain. Enable Google as an Auth provider in the Supabase dashboard before using Google sign-in. Email verification and password reset require a working Supabase email template/provider.
 
-The browser client uses only Supabase's publishable key (the legacy anon JWT key is accepted). Never put a Supabase service-role key or `OPENAI_API_KEY` in a `VITE_` variable. Profile auth is wired, but the FitPet activity/pet data is still local and does not yet sync to the account.
+The browser client uses only Supabase's publishable key (the legacy anon JWT key is accepted). Never put a Supabase service-role key or `OPENAI_API_KEY` in a `VITE_` variable. Profile auth is wired. Guest data can be copied once into an immutable unverified snapshot after explicit confirmation; it does not become active cloud progression. Full FitPet activity/pet sync is not implemented.
 
 ## Architecture
 
@@ -36,7 +36,9 @@ The browser client uses only Supabase's publishable key (the legacy anon JWT key
 - `src/lib/progression.ts`: XP, stage, and care-state calculations.
 - `api/health.ts`: Vercel health endpoint.
 - `src/lib/supabase.ts` and `src/screens/AuthScreen.tsx`: optional Supabase auth client and account UI.
-- `supabase/migrations/0001_production_foundation.sql`: profile schema, new-user trigger, and row-level access policies.
+- `supabase/migrations/0001_production_foundation.sql`: profile schema, new-user trigger, row-level access policies, and unverified guest snapshot import.
+- `supabase/functions/delete-account/index.ts`: verified-user account deletion (deploy/configure before enabling it).
+- `docs/ACCOUNT_DELETION.md`: secure deletion setup and limitations.
 - `docs/DEMO_SCRIPT.md`: short demo and honest judge Q&A.
 - `FITPET_BUILD_PROGRESS.md`: production transformation phases, audit, and verification blockers.
 

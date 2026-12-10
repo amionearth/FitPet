@@ -45,8 +45,9 @@ This tracker follows the scope in the user's pasted “Complete Production Trans
 2. Apply `supabase/migrations/0001_production_foundation.sql` to the Supabase project.
 3. Configure Google provider and allowed redirect URLs in Supabase Auth if Google login is desired.
 4. Test email confirmation and password reset using a real inbox.
-5. Provide an Android device for camera, GPS, step sensor, AR, thermal and background behavior tests.
-6. Vercel identity verification/deployment still requires the user's browser action.
+5. Apply the migration and test that snapshot import is idempotent, stays private, and cannot modify active cloud progression.
+6. Provide an Android device for camera, GPS, step sensor, AR, thermal and background behavior tests.
+7. Vercel identity verification/deployment still requires the user's browser action.
 
 ## Verification record
 
