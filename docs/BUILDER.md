@@ -1,13 +1,13 @@
-# PETFIT — THE ULTIMATE BUILDER
+# FITPET — THE ULTIMATE BUILDER
 
-This file tells Codex HOW to build PetFit, one milestone per session, and tells you (the human) WHAT TO DO
+This file tells Codex HOW to build FitPet, one milestone per session, and tells you (the human) WHAT TO DO
 AFTER EVERY SESSION. Every milestone is independently demoable, so if something breaks at judging time you
 can show the last good milestone.
 
 ---------------------------------------------------------------------------------------------------
 
 ## 1. The product in one paragraph
-PetFit is a web app (no APK for now). The user logs in, picks one of 3 low-poly pets, taps an exercise, and the
+FitPet is a web app (no APK for now). The user logs in, picks one of 3 low-poly pets, taps an exercise, and the
 app explains where to place the phone camera, checks the framing, then counts reps and scores form with an
 on-device pose model (MediaPipe Pose Landmarker). Real work feeds the pet: **hard work x exercise hardness =
 powerful pet; more time = faster growth.** GPS tracks walk/run/cycle. Pets battle, climb leaderboards, buy
@@ -23,7 +23,7 @@ Supabase (auth + Postgres) via `@supabase/supabase-js`, Vercel serverless functi
 Check CURRENT docs for every library before using it. Versions: current stable.
 
 ## 3. Human setup (one time, before M00)
-1. Create a fresh folder:  `mkdir petfit-web && cd petfit-web && git init`
+1. Create a fresh folder:  `mkdir fitpet-web && cd fitpet-web && git init`
 2. Copy this kit in: `AGENTS.md` to the folder root, the `docs/` folder next to it.
 3. Create an empty GitHub repo, add it as `origin`.
 4. Create accounts (free): Vercel, Supabase. OpenAI API key (hackathon credits) for M08 only.

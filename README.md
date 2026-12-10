@@ -1,6 +1,6 @@
-# PetFit
+# FitPet
 
-PetFit is a mobile-first fitness companion: real movement helps a virtual pet grow. This repository is being built milestone by milestone; the current shell includes six routes and offline-ready local guest storage.
+FitPet is a mobile-first fitness companion: real movement helps a virtual pet grow. This repository is being built milestone by milestone; the current shell includes six routes and offline-ready local guest storage.
 
 ## Run locally
 

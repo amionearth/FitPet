@@ -1,6 +1,6 @@
 # AGENTS.md — read this first, every session
 
-This repository is **PetFit**: a web app where a low-poly virtual pet grows from the user's REAL exercise
+This repository is **FitPet**: a web app where a low-poly virtual pet grows from the user's REAL exercise
 (camera rep counting, GPS tracking, AR pet). Hackathon build. Deployed on Vercel (Render also supported).
 
 ## How to work here
