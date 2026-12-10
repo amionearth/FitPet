@@ -8,8 +8,11 @@ Requires Node.js 20.19+ (or 22.12+) and npm.
 
 ```sh
 npm install
+npm run setup:models
 npm run dev
 ```
+
+The model setup command copies MediaPipe's WASM runtime from the installed package and downloads its official Lite pose model into `public/` for local serving. It requires internet access once during setup; camera processing remains in the browser.
 
 Vite prints the local URL. Open it and use the bottom navigation. The Profile tab can create a guest profile or load a seeded demo journey. Use `npm test` for the pure progression checks and `npm run build` for the production build.
 
@@ -35,7 +38,7 @@ No secrets are required for the local guest demo. Supabase variables are not yet
 ## Current limitations
 
 - Guest mode only; no Supabase authentication or cloud sync.
-- Exercise sets are manually logged. MediaPipe camera model assets and pose counter are not wired into this UI.
+- MediaPipe pose counting is available for selected rep movements but remains experimental; thresholds and camera angles need phone validation. Other movements use manual logging.
 - Map route display, profile seed, and rivals are demo data; no live route classifier or multiplayer backend.
 - Battles use a simplified client-side simulation. Cosmetics currently persist their equip state; rendered pet appearance is still an emoji placeholder, with no AR model assets.
 - XP and rating calculations run client-side and are not cheat-proof.
