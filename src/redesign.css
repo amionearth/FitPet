@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{font-family:'DM Sans',sans-serif;color:#f6f5f0;background:#18181a;--lime:#e1f66d;--violet:#b3a0f5;--pink:#e7afe8;--ink:#19191b;--surface:#242427;--surface-2:#2c2c30;--muted:#aaa9aa;--line:#3a3a3d}
+body{background:#18181a;color:#f6f5f0}
+.app-shell{background:#18181a;min-height:100vh}
+.topbar{height:68px;max-width:1050px;margin:auto;padding:0 26px;border:0}
+.brand{font-size:15px;letter-spacing:.08em}.brand-mark{border-radius:12px;background:var(--lime);color:#18191a}
+.brand-light{color:#c8c5c9}
+.topbar-right{gap:14px}.offline-chip{border:1px solid #46464a;background:#222225;border-radius:99px;padding:8px 12px;color:#ddd}
+.profile-button{width:38px;height:38px;background:var(--violet);border:0;color:#201e27;font-weight:800}
+.main-content{max-width:880px;padding:24px 26px 112px}
+.page-kicker{display:none}
+.screen-content{animation:appear .25s ease both}
+.fitness-heading{display:flex;justify-content:space-between;align-items:center;margin:14px 0 24px}
+.fitness-heading .eyebrow,.activity-section-heading .eyebrow,.week-card .eyebrow{color:#b4b1b3}
+.fitness-heading h1{font:700 clamp(38px,7vw,60px)/.97 'Barlow Condensed','DM Sans',sans-serif;letter-spacing:-.035em;color:#f7f5ec;margin:8px 0 5px}
+.fitness-heading p{margin:0;color:#b9b6b7;font-size:14px}
+.fitness-avatar{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:#303035;color:#f5f3ec;font-size:18px;font-weight:700}
+.training-avatar{background:var(--violet);color:#17171a;font-size:22px}
+.week-card,.recent-card,.companion-strip,.panel{border:1px solid #39393d;border-radius:20px;background:#222225;padding:20px}
+.week-card-heading{display:flex;align-items:center;justify-content:space-between}
+.week-card-heading h2,.activity-section-heading h2{font:700 22px 'Barlow Condensed','DM Sans',sans-serif;letter-spacing:.01em;margin:4px 0 0;color:#f5f3ec}
+.week-card-heading>b{font:700 22px 'Barlow Condensed',sans-serif;color:var(--lime)}
+.week-card-heading small{font:600 11px 'DM Mono',monospace}
+.week-bars{height:92px;display:flex;justify-content:space-around;align-items:flex-end;gap:8px;padding-top:12px}
+.week-day{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;color:#aaa}
+.week-bar-track{height:64px;width:min(24px,70%);border-radius:99px;background:#333337;display:flex;align-items:flex-end;overflow:hidden}
+.week-bar-track i{display:block;width:100%;min-height:8px;border-radius:99px;background:#5a5a60;transition:height .3s}
+.week-bar-track i.has-activity{background:var(--violet)}
+.week-day:last-child .week-bar-track i.has-activity{background:var(--lime)}
+.week-day span{font:11px 'DM Mono',monospace}
+.week-day span.today{color:var(--lime)}
+.dashboard-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.dashboard-stat{min-height:132px;border-radius:19px;padding:17px 18px;color:#26232a;position:relative;overflow:hidden}
+.lavender-stat{background:var(--violet)}.pink-stat{background:var(--pink)}
+.dashboard-stat>span{position:absolute;right:15px;top:8px;font-size:44px;opacity:.22}
+.dashboard-stat small{display:block;font:500 10px 'DM Mono',monospace;letter-spacing:.06em}
+.dashboard-stat strong{display:block;font:700 36px 'Barlow Condensed',sans-serif;margin:8px 0 1px}
+.dashboard-stat em{font:600 12px 'DM Mono',monospace;font-style:normal}
+.dashboard-stat p{font-size:11px;color:#37333e;margin:0}
+.fitness-challenge{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--lime);color:#1c1d19;border-radius:21px;padding:20px 22px;margin-top:13px}
+.fitness-challenge .eyebrow{color:#46502a}
+.fitness-challenge h2{font:700 27px 'Barlow Condensed','DM Sans',sans-serif;margin:6px 0 2px}
+.fitness-challenge p{margin:0;font-size:12px;color:#51583b}
+.challenge-track{width:min(300px,65vw);height:6px;border-radius:9px;background:#bfda5b;margin-top:12px;overflow:hidden}
+.challenge-track i{display:block;height:100%;border-radius:9px;background:#26291d}
+.challenge-play{width:52px;height:52px;border:0;border-radius:50%;background:#1c1d19;color:var(--lime);font-size:25px}
+.button-ink{background:#1c1d19;color:#f4f3ed;border:0;border-radius:12px;padding:13px 17px}
+.button-ink:hover{background:#303129}
+.companion-strip{display:flex;align-items:center;gap:15px;margin-top:13px;padding:14px 17px}
+.companion-orb{width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:#333239;font-size:26px;flex:none}
+.companion-copy{min-width:0;flex:1}.companion-copy .eyebrow{color:#aaa}
+.companion-copy h2{font:600 17px 'Barlow Condensed',sans-serif;margin:3px 0}
+.companion-copy p{font-size:11px;color:#aaa;margin:0;text-transform:capitalize}
+.text-button{color:var(--lime);font-size:12px}
+.activity-section-heading{display:flex;align-items:end;justify-content:space-between;margin:26px 2px 10px}
+.activity-section-heading h2{font-size:24px}
+.recent-card{padding:4px 17px}
+.recent-workout{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #39393c}
+.recent-workout:last-child{border:0}
+.workout-glyph{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:var(--violet);color:#201d2a;font-size:19px;flex:none}
+.glyph-1{background:var(--pink)}.glyph-2{background:var(--lime)}
+.recent-workout>div{flex:1;min-width:0}
+.recent-workout b,.recent-workout strong{font-size:12px}
+.recent-workout small{display:block;color:#a3a1a3;font-size:10px;margin-top:3px}
+.recent-workout strong{color:var(--lime);white-space:nowrap}
+.empty-activity{text-align:center;padding:25px 12px}
+.empty-activity>span{display:block;color:var(--lime);font-size:28px}
+.empty-activity>b{font-size:14px}.empty-activity p,.no-sessions{font-size:12px;color:#aaa}
+.safety-note{border:0;background:transparent;padding:13px 3px}
+.safety-note>span{color:var(--pink)}
+.fitness-pet-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:195px;padding:26px;border-radius:23px;background:var(--lime);color:#22231c}
+.fitness-pet-banner .eyebrow{color:#51593c}.fitness-pet-banner h2{font:700 34px 'Barlow Condensed',sans-serif;margin:7px 0}
+.fitness-pet-banner p{font-size:13px;color:#565a43}.fitness-pet-art{font-size:100px;opacity:.17;padding:0 26px}
+.workout-feature{background:#242427;border:1px solid #3b3b3f;border-radius:22px;padding:21px}
+.workout-feature-top,.workout-feature-main{display:flex;align-items:center;justify-content:space-between}
+.workout-time,.workout-category,.library-count{font:10px 'DM Mono',monospace;color:#a6a4a6}
+.workout-feature-main{padding:18px 0 13px}
+.workout-feature-main h2{font:700 36px 'Barlow Condensed',sans-serif;margin:5px 0}
+.workout-feature-main p{font-size:12px;color:#aaa;margin:0}
+.workout-feature-mark{font:800 25px/.82 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:var(--lime);transform:skew(-9deg);text-align:right}
+.workout-form{display:flex;align-items:end;gap:12px}
+.workout-form .field-label{flex:1;margin:0}
+.workout-form .field-label input{border-radius:12px!important;background:#19191b!important;border-color:#454549!important;min-height:48px!important}
+.workout-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.workout-actions .button{margin:0}
+.button-outline{color:#f0edf1;background:transparent;border:1px solid #535258;border-radius:12px;padding:12px 15px}
+.workout-safety{font-size:10px;line-height:1.5;color:#99979a;margin:14px 0 0}
+.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.exercise-tile{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid #38383c;border-radius:16px;background:#232326;color:#f4f2ec;min-width:0}
+.exercise-tile:hover,.exercise-tile.selected{border-color:var(--lime);background:#2b2d26}
+.exercise-icon{width:39px;height:39px;border-radius:12px;background:var(--violet);color:#24212d;font-size:19px;display:grid;place-items:center;flex:none}
+.exercise-icon-1{background:var(--pink)}.exercise-icon-2{background:var(--lime)}
+.exercise-tile>span:nth-child(2){min-width:0;flex:1}
+.exercise-tile b{display:block;font-size:12px;white-space:normal}
+.exercise-tile small{display:block;color:#aaa;font-size:9px;margin-top:4px}
+.exercise-select{color:var(--lime);font-weight:800}
+.fitness-screen .field-label{color:#b5b2b3}
+.fitness-screen .safety-copy{text-align:left;color:#858286}
+.panel{background:#242427;border-color:#3c3c40;border-radius:18px}
+.field-label input,.field-label select{background:#19191b;border-color:#48484c;border-radius:11px;color:#f6f5f0}
+.field-label input:focus,.field-label select:focus{border-color:var(--lime)}
+.species-card{background:#1b1b1d;border-radius:14px}.species-card.chosen{border-color:var(--lime);background:#2d3024}
+.safety-callout{background:#30302f;border-left-color:var(--lime);border-radius:10px;color:#d4d0cb}
+.button-bright{background:var(--lime);color:#18191a;border-radius:12px}
+.button-soft{background:#303034;border-color:#48484b;border-radius:12px;color:#f5f3ee}
+.tab-bar{position:fixed;z-index:5;left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));height:66px;padding:6px 9px;border:1px solid #d6d4d0;border-radius:99px;background:#eeecea;box-shadow:0 8px 34px #0006;display:flex;justify-content:space-around;align-items:center;backdrop-filter:blur(16px)}
+.tab-link{height:50px;min-width:48px;flex:1;text-decoration:none;color:#747276;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;border-radius:30px}
+.tab-icon{font-size:18px;line-height:1}
+.tab-link.active{background:var(--violet);color:#211e29}
+.footer{display:none}
+.toast{bottom:94px;z-index:10;background:var(--lime);color:#191a16;border-radius:14px}
+.profile-summary{background:#242427}
+.progress{height:6px;border-radius:20px;background:#3c3c40}.progress i{border-radius:20px;background:var(--lime)}
+.stat-line b,.metrics b{color:var(--lime)}
+.stat-line .progress i{background:var(--violet)}
+.shop-item,.cosmetic-preview{background:#242427;border-color:#3c3c40}
+@media(max-width:620px){
+ .topbar{padding:0 18px;height:62px}.offline-chip{font-size:8px;padding:7px 9px}
+ .main-content{padding:17px 16px 106px}
+ .fitness-heading{margin:11px 0 20px}.fitness-heading h1{font-size:48px}.fitness-heading p{font-size:12px}
+ .week-card{padding:16px;border-radius:18px}.week-card-heading h2{font-size:20px}.week-bars{height:83px}
+ .dashboard-stats{gap:9px}.dashboard-stat{min-height:124px;padding:15px 13px;border-radius:17px}.dashboard-stat strong{font-size:32px}
+ .fitness-challenge{padding:17px 16px;border-radius:18px;gap:10px}.fitness-challenge h2{font-size:24px}.fitness-challenge p{font-size:10px}
+ .challenge-play{width:44px;height:44px;flex:none}
+ .companion-strip{padding:12px;border-radius:17px;gap:10px}.companion-orb{width:43px;height:43px;font-size:23px}
+ .companion-copy h2{font-size:15px}.companion-copy .eyebrow{font-size:8px}
+ .activity-section-heading{margin-top:22px}.activity-section-heading h2{font-size:22px}
+ .recent-card{padding:4px 12px;border-radius:17px}
+ .recent-workout{gap:9px}.recent-workout b{font-size:11px}.recent-workout small{font-size:9px}.recent-workout strong{font-size:10px}
+ .fitness-pet-banner{padding:20px;min-height:185px}.fitness-pet-banner h2{font-size:29px}.fitness-pet-art{font-size:76px;padding:0}
+ .workout-feature{padding:17px;border-radius:19px}.workout-feature-main h2{font-size:31px}
+ .exercise-grid{grid-template-columns:1fr 1fr;gap:7px}.exercise-tile{gap:8px;padding:10px;border-radius:14px}
+ .exercise-icon{width:33px;height:33px}.exercise-tile b{font-size:10px}.exercise-tile small{font-size:8px}
+ .tab-bar{bottom:9px;height:61px;width:calc(100vw - 24px);padding:5px 7px}
+ .tab-link{height:48px;min-width:0;font-size:8px}
+ .tab-icon{font-size:17px}
+ .footer{display:none}
+}
+@media(max-width:370px){.exercise-grid{grid-template-columns:1fr}.fitness-heading h1{font-size:43px}.dashboard-stat p{font-size:10px}}
