@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FitPet — Train Together | AI Fitness Pet & AR Battle App</title>
-  <meta name="description" content="Tamagotchi + Pokémon + Duolingo style fitness web app. Track 12 camera-powered exercises & GPS runs, grow your 3D low-poly pet, and battle nearby players in AR." />
+  <title>FitPet &amp; Rep Pro — Kochi Fitness Hackathon Hub</title>
+  <meta name="description" content="Two AI-powered fitness web apps from Kochi: FitPet (3D AR fitness pet &amp; battles) and Rep Pro (live camera-tracked 1v1 push-up duels)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,6 +17,7 @@
       --lime: #d4f657;
       --lime-glow: rgba(212, 246, 87, 0.45);
       --lavender: #b8a8ff;
+      --lavender-glow: rgba(184, 168, 255, 0.45);
       --pink: #f4b8e4;
       --text: #f5f7fa;
       --muted: #9aa1ad;
@@ -45,13 +46,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle kinetic background grid */
     .bg-grid {
       position: fixed;
       inset: 0;
       background-image:
-        radial-gradient(circle at 18% 15%, rgba(212, 246, 87, 0.09), transparent 40%),
-        radial-gradient(circle at 82% 25%, rgba(184, 168, 255, 0.09), transparent 42%),
+        radial-gradient(circle at 16% 14%, rgba(212, 246, 87, 0.09), transparent 40%),
+        radial-gradient(circle at 84% 22%, rgba(184, 168, 255, 0.11), transparent 42%),
         radial-gradient(circle at 50% 85%, rgba(244, 184, 228, 0.07), transparent 45%),
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
@@ -61,18 +61,18 @@
     }
 
     .container {
-      width: min(1180px, 92vw);
+      width: min(1200px, 92vw);
       margin: 0 auto;
     }
 
-    /* Navbar */
+    /* Sticky Navbar */
     .nav {
       position: sticky;
-      top: 16px;
+      top: 14px;
       z-index: 50;
-      margin: 16px auto 0;
-      width: min(1180px, 92vw);
-      background: rgba(20, 22, 26, 0.78);
+      margin: 14px auto 0;
+      width: min(1200px, 92vw);
+      background: rgba(20, 22, 26, 0.82);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
@@ -81,7 +81,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     .brand {
@@ -90,15 +90,16 @@
       gap: 10px;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .brand-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--lime);
       box-shadow: 0 0 14px var(--lime);
@@ -108,14 +109,14 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 22px;
       list-style: none;
     }
 
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       transition: color 0.2s ease;
     }
@@ -124,35 +125,47 @@
       color: var(--lime);
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .nav-cta {
-      background: var(--lime);
-      color: var(--dark-text);
       text-decoration: none;
       font-weight: 800;
-      font-size: 0.92rem;
-      padding: 10px 20px;
+      font-size: 0.85rem;
+      padding: 9px 16px;
       border-radius: var(--radius-pill);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       white-space: nowrap;
     }
 
+    .nav-cta.lime {
+      background: var(--lime);
+      color: var(--dark-text);
+    }
+
+    .nav-cta.lav {
+      background: var(--lavender);
+      color: var(--dark-text);
+    }
+
     .nav-cta:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px var(--lime-glow);
+      box-shadow: 0 8px 22px rgba(212, 246, 87, 0.35);
     }
 
     /* Hero */
     .hero {
-      padding: 64px 0 48px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 44px;
-      align-items: center;
+      padding: 58px 0 42px;
+      text-align: center;
     }
 
     .badge-row {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
       margin-bottom: 22px;
     }
@@ -177,35 +190,38 @@
       color: var(--lime);
     }
 
-    .hero h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.8rem, 5.5vw, 4.7rem);
-      line-height: 1.02;
-      letter-spacing: -0.04em;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 .accent-lime {
-      color: var(--lime);
-    }
-
-    .hero h1 .accent-lav {
+    .pill-badge.lav {
+      background: rgba(184, 168, 255, 0.14);
+      border-color: rgba(184, 168, 255, 0.38);
       color: var(--lavender);
     }
 
-    .hero p.lead {
-      font-size: 1.14rem;
-      color: var(--muted);
-      max-width: 56ch;
-      margin-bottom: 32px;
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 5.6vw, 4.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin: 0 auto 20px;
+      max-width: 18ch;
     }
 
-    /* BIG HIGHLIGHTED CTA */
-    .mega-cta-wrap {
+    .hero h1 .accent-lime { color: var(--lime); }
+    .hero h1 .accent-lav { color: var(--lavender); }
+
+    .hero p.lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 64ch;
+      margin: 0 auto 34px;
+    }
+
+    /* Dual Mega CTAs */
+    .dual-cta-row {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 44px;
     }
 
     .mega-cta {
@@ -213,23 +229,31 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      padding: 22px 38px;
+      gap: 14px;
+      padding: 20px 32px;
       border-radius: var(--radius-pill);
-      background: linear-gradient(135deg, #d4f657 0%, #b8ff3b 50%, #d4f657 100%);
-      background-size: 200% 200%;
-      color: var(--dark-text);
       text-decoration: none;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 800;
-      font-size: clamp(1.15rem, 2.2vw, 1.48rem);
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
       letter-spacing: -0.02em;
-      box-shadow:
-        0 0 0 4px rgba(212, 246, 87, 0.18),
-        0 18px 48px -8px rgba(212, 246, 87, 0.6);
+      color: var(--dark-text);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-      animation: ctaPulse 2.6s infinite ease-in-out, shimmerGrad 4s infinite linear;
       overflow: hidden;
+    }
+
+    .mega-cta.lime-btn {
+      background: linear-gradient(135deg, #d4f657 0%, #b8ff3b 50%, #d4f657 100%);
+      background-size: 200% 200%;
+      box-shadow: 0 0 0 4px rgba(212, 246, 87, 0.18), 0 18px 46px -8px rgba(212, 246, 87, 0.58);
+      animation: ctaPulseLime 2.6s infinite ease-in-out, shimmerGrad 4s infinite linear;
+    }
+
+    .mega-cta.lav-btn {
+      background: linear-gradient(135deg, #b8a8ff 0%, #d2c8ff 50%, #b8a8ff 100%);
+      background-size: 200% 200%;
+      box-shadow: 0 0 0 4px rgba(184, 168, 255, 0.18), 0 18px 46px -8px rgba(184, 168, 255, 0.52);
+      animation: ctaPulseLav 2.6s infinite ease-in-out 0.6s, shimmerGrad 4s infinite linear;
     }
 
     .mega-cta::after {
@@ -241,25 +265,22 @@
       height: 200%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
       transform: rotate(22deg);
-      animation: sweep 3.6s infinite ease-in-out;
+      animation: sweep 3.8s infinite ease-in-out;
     }
 
     .mega-cta:hover {
       transform: translateY(-4px) scale(1.025);
-      box-shadow:
-        0 0 0 7px rgba(212, 246, 87, 0.28),
-        0 24px 60px -6px rgba(212, 246, 87, 0.8);
     }
 
     .mega-cta .arrow-circle {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--dark-text);
-      color: var(--lime);
+      color: var(--text);
       display: grid;
       place-items: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       transition: transform 0.25s ease;
     }
 
@@ -267,34 +288,17 @@
       transform: translateX(4px);
     }
 
-    .cta-sub {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .cta-sub code {
-      background: var(--surface-2);
-      color: var(--lavender);
-      padding: 3px 9px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      border: 1px solid var(--border);
-    }
-
-    /* Hero Visual Dashboard Stack (inspired by reference image) */
-    .hero-visual {
-      position: relative;
+    /* Dual Interactive Hero Cards */
+    .hero-cards {
       display: grid;
-      gap: 14px;
-      animation: floatY 6s ease-in-out infinite;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      text-align: left;
     }
 
     .ui-card {
       border-radius: var(--radius-lg);
-      padding: 22px;
+      padding: 24px;
       position: relative;
       overflow: hidden;
       transition: transform 0.3s ease;
@@ -304,66 +308,21 @@
       transform: translateY(-4px);
     }
 
-    .card-lime {
-      background: var(--lime);
-      color: var(--dark-text);
-    }
-
-    .card-lavender {
-      background: var(--lavender);
-      color: var(--dark-text);
-    }
-
-    .card-pink {
-      background: var(--pink);
-      color: var(--dark-text);
-    }
-
+    .card-lime { background: var(--lime); color: var(--dark-text); }
+    .card-lavender { background: var(--lavender); color: var(--dark-text); }
+    .card-pink { background: var(--pink); color: var(--dark-text); }
     .card-dark {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
     }
 
-    .pet-stage {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .pet-svg-wrap {
-      width: 112px;
-      height: 112px;
-      border-radius: 24px;
-      background: rgba(11, 12, 14, 0.12);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .pet-svg-wrap:active {
-      transform: scale(0.93);
-    }
-
-    .pet-cat {
-      animation: catBob 2.4s ease-in-out infinite;
-    }
-
-    .stat-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
     .mini-label {
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      opacity: 0.78;
+      letter-spacing: 0.06em;
+      opacity: 0.8;
     }
 
     .big-num {
@@ -371,15 +330,37 @@
       font-size: 2rem;
       font-weight: 700;
       line-height: 1.1;
-      margin: 4px 0;
+      margin: 6px 0;
     }
+
+    .pet-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .pet-svg-wrap {
+      width: 104px;
+      height: 104px;
+      border-radius: 22px;
+      background: rgba(11, 12, 14, 0.12);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .pet-svg-wrap:active { transform: scale(0.92); }
+    .pet-cat { animation: catBob 2.4s ease-in-out infinite; }
 
     .progress-bar {
       height: 8px;
       border-radius: var(--radius-pill);
       background: rgba(11, 12, 14, 0.15);
       overflow: hidden;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .progress-fill {
@@ -387,12 +368,36 @@
       width: 78%;
       background: var(--dark-text);
       border-radius: var(--radius-pill);
-      animation: fillGrow 1.6s ease-out forwards;
+    }
+
+    .duel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      border: 1px solid rgba(11, 12, 14, 0.25);
+      background: rgba(11, 12, 14, 0.08);
+      color: var(--dark-text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn.active, .chip-btn:hover {
+      background: var(--dark-text);
+      color: var(--lavender);
     }
 
     /* Kinetic Marquee */
     .marquee-band {
-      margin: 34px 0 60px;
+      margin: 44px 0 54px;
       background: var(--lime);
       color: var(--dark-text);
       padding: 14px 0;
@@ -406,18 +411,17 @@
     .marquee-track {
       display: flex;
       width: max-content;
-      gap: 36px;
-      animation: marquee 22s linear infinite;
+      gap: 34px;
+      animation: marquee 24s linear infinite;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
-    /* Section Headings */
     section {
-      padding: 56px 0;
+      padding: 54px 0;
     }
 
     .section-head {
@@ -426,7 +430,7 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
 
     .section-head h2 {
@@ -438,10 +442,9 @@
 
     .section-head p {
       color: var(--muted);
-      max-width: 48ch;
+      max-width: 50ch;
     }
 
-    /* Bento Grid */
     .bento {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
@@ -481,22 +484,22 @@
 
     .ui-card p {
       font-size: 0.95rem;
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
-    /* 12 Exercises Interactive Grid */
+    /* 12 Exercises */
     .exercise-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 12px;
-      margin-top: 20px;
+      margin-top: 18px;
     }
 
     .ex-pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       cursor: pointer;
       transition: all 0.2s ease;
       display: flex;
@@ -505,7 +508,7 @@
       gap: 10px;
       color: var(--text);
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       text-align: left;
     }
 
@@ -518,7 +521,7 @@
     }
 
     .ex-tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       padding: 3px 8px;
       border-radius: var(--radius-pill);
@@ -542,11 +545,36 @@
       gap: 14px;
     }
 
-    /* Final Mega Banner */
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .link-pill:hover { transform: translateY(-2px); }
+
+    .link-pill.dark {
+      background: var(--dark-text);
+      color: var(--text);
+    }
+
+    .link-pill.outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    /* Final Banner */
     .final-banner {
-      margin: 40px 0 70px;
+      margin: 34px 0 68px;
       border-radius: 34px;
-      padding: 52px 36px;
+      padding: 52px 32px;
       background: linear-gradient(135deg, #161920 0%, #101216 100%);
       border: 1px solid rgba(212, 246, 87, 0.35);
       text-align: center;
@@ -564,14 +592,14 @@
 
     .final-banner h2 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-size: clamp(2rem, 4vw, 3.1rem);
       margin-bottom: 14px;
       position: relative;
     }
 
     .final-banner p {
       color: var(--muted);
-      max-width: 56ch;
+      max-width: 58ch;
       margin: 0 auto 28px;
       position: relative;
     }
@@ -593,7 +621,6 @@
       font-weight: 700;
     }
 
-    /* Scroll Reveal */
     .reveal {
       opacity: 0;
       transform: translateY(24px);
@@ -605,15 +632,19 @@
       transform: translateY(0);
     }
 
-    /* Keyframes */
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.35); opacity: 0.7; }
     }
 
-    @keyframes ctaPulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(212, 246, 87, 0.18), 0 18px 48px -8px rgba(212, 246, 87, 0.55); }
+    @keyframes ctaPulseLime {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(212, 246, 87, 0.18), 0 18px 46px -8px rgba(212, 246, 87, 0.55); }
       50% { box-shadow: 0 0 0 8px rgba(212, 246, 87, 0.28), 0 22px 58px -4px rgba(212, 246, 87, 0.82); }
+    }
+
+    @keyframes ctaPulseLav {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(184, 168, 255, 0.18), 0 18px 46px -8px rgba(184, 168, 255, 0.48); }
+      50% { box-shadow: 0 0 0 8px rgba(184, 168, 255, 0.28), 0 22px 58px -4px rgba(184, 168, 255, 0.76); }
     }
 
     @keyframes shimmerGrad {
@@ -627,11 +658,6 @@
       45%, 100% { left: 130%; }
     }
 
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
     @keyframes catBob {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-6px) rotate(-2deg); }
@@ -642,15 +668,9 @@
       to { transform: translateX(-50%); }
     }
 
-    @keyframes fillGrow {
-      from { width: 0%; }
-      to { width: 78%; }
-    }
-
     @media (max-width: 920px) {
-      .hero {
+      .hero-cards {
         grid-template-columns: 1fr;
-        padding-top: 36px;
       }
       .nav-links {
         display: none;
@@ -675,65 +695,66 @@
   <nav class="nav">
     <a href="#" class="brand">
       <span class="brand-dot"></span>
-      FitPet
+      FitPet × Rep Pro
     </a>
     <ul class="nav-links">
-      <li><a href="#loop">Core Loop</a></li>
-      <li><a href="#exercises">12 Exercises</a></li>
-      <li><a href="#ar-battles">AR Battles</a></li>
-      <li><a href="#hackathon">Kochi Hackathon</a></li>
+      <li><a href="#fitpet">FitPet</a></li>
+      <li><a href="#exercises">12 Moves</a></li>
+      <li><a href="#rep-pro">Rep Pro</a></li>
     </ul>
-    <a class="nav-cta" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
-      Launch App →
-    </a>
+    <div class="nav-actions">
+      <a class="nav-cta lime" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
+        FitPet ↗
+      </a>
+      <a class="nav-cta lav" href="https://rep-pro-kochi.onrender.com" target="_blank" rel="noopener noreferrer">
+        Rep Pro ↗
+      </a>
+    </div>
   </nav>
 
-  <!-- Hero Section -->
+  <!-- Hero -->
   <header class="container hero">
-    <div>
-      <div class="badge-row">
-        <span class="pill-badge lime">⚡ Codex Community Hackathon Kochi • Dec 10, 2026</span>
-        <span class="pill-badge">🐾 Tamagotchi × Pokémon × Duolingo</span>
-      </div>
-
-      <h1>
-        Train in real life.<br />
-        Level up your <span class="accent-lime">3D Pet</span>.<br />
-        Battle in <span class="accent-lav">AR</span>.
-      </h1>
-
-      <p class="lead">
-        Turn every rep, run, and step into real pet power. Track 12 camera-guided exercises with AI/ML,
-        map your outdoor runs &amp; nearby gyms, and challenge local players in server-verified AR battles.
-      </p>
-
-      <div class="mega-cta-wrap">
-        <a class="mega-cta" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
-          <span>FitPet — Train together</span>
-          <span class="arrow-circle">↗</span>
-        </a>
-        <div class="cta-sub">
-          <span>Live Web App • Free &amp; Open Source</span>
-          <code>fit-pet-orcin.vercel.app/auth</code>
-        </div>
-      </div>
+    <div class="badge-row">
+      <span class="pill-badge lime">⚡ Codex Community Hackathon Kochi • TinkerSpace (Dec 10, 2026)</span>
+      <span class="pill-badge lav">📸 On-Device AI Pose Tracking • Zero Video Shared</span>
     </div>
 
-    <!-- Live Interactive Fitness Card Stack (Dark + Lime/Lavender/Pink Vibe) -->
-    <div class="hero-visual">
+    <h1>
+      Two ways to <span class="accent-lime">Train Together</span> &amp; <span class="accent-lav">Compete Live</span>.
+    </h1>
+
+    <p class="lead">
+      Grow a 3D low-poly AR pet from your workouts &amp; GPS runs in <strong>FitPet</strong>, or challenge a rival to a live
+      30/60/90-second camera-tracked push-up duel in <strong>Rep Pro</strong>.
+    </p>
+
+    <!-- BIG HIGHLIGHTED LIVE LINKS FOR BOTH PROJECTS -->
+    <div class="dual-cta-row">
+      <a class="mega-cta lime-btn" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
+        <span>FitPet — Train together</span>
+        <span class="arrow-circle">↗</span>
+      </a>
+      <a class="mega-cta lav-btn" href="https://rep-pro-kochi.onrender.com" target="_blank" rel="noopener noreferrer">
+        <span>Rep Pro — Push-Up Duels</span>
+        <span class="arrow-circle">↗</span>
+      </a>
+    </div>
+
+    <!-- Dual Interactive Project Preview Cards -->
+    <div class="hero-cards">
+      <!-- FitPet Interactive Card -->
       <div class="ui-card card-lime">
         <div class="pet-stage">
           <div>
-            <span class="mini-label">Active Companion • Default Cat</span>
+            <span class="mini-label">App 01 • Tamagotchi × Pokémon × Duolingo</span>
             <div class="big-num" id="petPower">LVL 14 • 2,480 PWR</div>
-            <p style="font-size: 0.88rem; font-weight: 600;">
-              Tap the cat to boost workout hype!
+            <p style="font-size: 0.9rem; font-weight: 600;">
+              12 camera exercises + GPS runs &amp; AR battles. Tap the cat to boost hype!
             </p>
-            <div class="progress-bar"><div class="progress-fill" id="xpFill"></div></div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
           </div>
           <div class="pet-svg-wrap" id="petTap" title="Tap to train!">
-            <!-- Low-poly style Cat SVG -->
-            <svg class="pet-cat" width="76" height="76" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="pet-cat" width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
               <polygon points="18,32 24,10 38,24" fill="#0B0C0E"/>
               <polygon points="62,32 56,10 42,24" fill="#0B0C0E"/>
               <polygon points="18,32 40,22 62,32 58,58 40,66 22,58" fill="#181A1F"/>
@@ -746,28 +767,19 @@
         </div>
       </div>
 
-      <div class="stat-row">
-        <div class="ui-card card-lavender">
-          <span class="mini-label">GPS &amp; Steps</span>
-          <div class="big-num" id="stepCounter">6,840</div>
-          <p style="font-size: 0.84rem; font-weight: 600;">Run / Walk / Cycle Map</p>
+      <!-- Rep Pro Interactive Card -->
+      <div class="ui-card card-lavender">
+        <span class="mini-label">App 02 • Camera Push-Up Rivalry</span>
+        <div class="big-num" id="repDisplay">24 REPS • 60s ROUND</div>
+        <p style="font-size: 0.9rem; font-weight: 600;">
+          MediaPipe Pose Landmarker Lite checks elbow angle, side-on plank &amp; shoulder travel.
+        </p>
+        <div class="duel-controls">
+          <button type="button" class="chip-btn" data-sec="30">30s</button>
+          <button type="button" class="chip-btn active" data-sec="60">60s</button>
+          <button type="button" class="chip-btn" data-sec="90">90s</button>
+          <button type="button" class="chip-btn" id="addRepBtn">+1 Push-Up</button>
         </div>
-        <div class="ui-card card-pink">
-          <span class="mini-label">Today's Burn</span>
-          <div class="big-num">538 kcal</div>
-          <p style="font-size: 0.84rem; font-weight: 600;">Hardness × Duration XP</p>
-        </div>
-      </div>
-
-      <div class="ui-card card-dark" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-        <div>
-          <span class="mini-label" style="color:var(--lime);">Nearby Opt-In Battle</span>
-          <div style="font-weight:700; font-size:1.02rem;">3 Players within 1.2 km • TinkerSpace</div>
-        </div>
-        <a href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer"
-           style="background:var(--lime); color:var(--dark-text); padding:9px 16px; border-radius:999px; font-weight:800; text-decoration:none; font-size:0.85rem;">
-          Battle ⚔️
-        </a>
       </div>
     </div>
   </header>
@@ -779,33 +791,33 @@
       <span>•</span>
       <span>12 CAMERA-TRACKED EXERCISES</span>
       <span>•</span>
-      <span>3D LOW-POLY AR PETS</span>
+      <span>3D LOW-POLY AR BATTLES</span>
       <span>•</span>
-      <span>GPS RUNS &amp; GYM FINDER</span>
+      <span>🥊 REP PRO — LIVE PUSH-UP DUELS</span>
       <span>•</span>
-      <span>SERVER-VERIFIED AR BATTLES</span>
+      <span>MEDIAPIPE POSE LANDMARKER LITE</span>
+      <span>•</span>
+      <span>PEERJS ROOM CODES</span>
       <span>•</span>
       <span>⚡ FITPET — TRAIN TOGETHER</span>
       <span>•</span>
       <span>12 CAMERA-TRACKED EXERCISES</span>
       <span>•</span>
-      <span>3D LOW-POLY AR PETS</span>
+      <span>3D LOW-POLY AR BATTLES</span>
       <span>•</span>
-      <span>GPS RUNS &amp; GYM FINDER</span>
-      <span>•</span>
-      <span>SERVER-VERIFIED AR BATTLES</span>
+      <span>🥊 REP PRO — LIVE PUSH-UP DUELS</span>
     </div>
   </div>
 
-  <!-- Core Loop Bento Grid -->
-  <section id="loop" class="container">
+  <!-- SECTION 1: FITPET -->
+  <section id="fitpet" class="container">
     <div class="section-head reveal">
       <div>
-        <span class="pill-badge lime" style="margin-bottom: 10px;">How FitPet Works</span>
-        <h2>Sweat fuels your squad.</h2>
+        <span class="pill-badge lime" style="margin-bottom: 10px;">Project 01 • FitPet</span>
+        <h2>Sweat fuels your 3D AR pet.</h2>
       </div>
       <p>
-        Every workout is scored by exercise hardness and duration. Harder sets &amp; longer sessions grow your pet faster and unlock new abilities.
+        Built for Codex Community Hackathon Kochi (TinkerSpace, Dec 10, 2026). Every rep, run, and step powers up your companion.
       </p>
     </div>
 
@@ -814,31 +826,31 @@
         <div class="feature-icon">📸</div>
         <h3>AI/ML Camera Rep Tracking</h3>
         <p>
-          Tap any of the 12 core exercises and FitPet guides your exact camera placement. On-device ML counts reps and tracks form &amp; duration to power up your pet.
+          Tap any of the 12 core exercises and FitPet guides your camera placement. Exercise hardness + duration directly scale pet power and abilities.
         </p>
       </div>
 
-      <div class="ui-card card-lavender span-6 reveal">
+      <div class="ui-card card-pink span-6 reveal">
         <div class="feature-icon">🗺️</div>
-        <h3>GPS Runs, Cycling &amp; Gym Map</h3>
+        <h3>GPS Runs, Cycling &amp; Gym Finder</h3>
         <p>
-          Separate GPS &amp; step tracking for walkers, joggers, runners, and cyclists. Discover nearby gyms and spot opt-in local players right on the map.
-        </p>
-      </div>
-
-      <div class="ui-card card-pink span-4 reveal">
-        <div class="feature-icon">🐱</div>
-        <h3>2–5 Low-Poly 3D Pets</h3>
-        <p>
-          Start with the default low-poly Cat and unlock more animal companions. Same core abilities, but power scales with your real-world effort.
+          Separate GPS &amp; steps tracking for walkers, joggers, runners, and cyclists — discover nearby gyms and opt-in local players on the map.
         </p>
       </div>
 
       <div class="ui-card card-dark span-4 reveal">
-        <div class="feature-icon">🛍️</div>
-        <h3>AR Teleport &amp; Virtual Shop</h3>
+        <div class="feature-icon">🐱</div>
+        <h3>2–5 Low-Poly 3D Pets</h3>
         <p>
-          Summon your pet on click or teleport-to-home in AR, and gear up with costumes and accessories from the virtual shop.
+          Cat default model + unlockable companions. Summon in AR on click or teleport-to-home, and customize with the virtual costume shop.
+        </p>
+      </div>
+
+      <div class="ui-card card-dark span-4 reveal">
+        <div class="feature-icon">⚔️</div>
+        <h3>Server-Verified AR Battles</h3>
+        <p>
+          Challenge nearby opt-in players in AR. Server calculates player state, character power &amp; fight results across two leaderboards.
         </p>
       </div>
 
@@ -846,65 +858,103 @@
         <div class="feature-icon">🔥</div>
         <h3>Revival Challenges</h3>
         <p>
-          If your pet dies from inactivity, earn a second chance by completing a real challenge — like running 5 km or knocking out 100 push-ups.
+          If your pet dies, complete a real-world challenge (like running 5 km or 100 push-ups) to unlock a new pet.
         </p>
       </div>
     </div>
   </section>
 
-  <!-- 12 Camera-Tracked Exercises -->
+  <!-- 12 Camera-Tracked Exercises (FitPet) -->
   <section id="exercises" class="container">
     <div class="section-head reveal">
       <div>
-        <span class="pill-badge" style="margin-bottom: 10px;">12 Camera-Tracked Moves</span>
+        <span class="pill-badge" style="margin-bottom: 10px;">FitPet • 12 Camera-Tracked Moves</span>
         <h2>Tap an exercise. See camera setup.</h2>
       </div>
       <p>
-        Bodyweight classics + dumbbell &amp; arm-muscle builders. Click any move below to preview how FitPet frames your camera.
+        Bodyweight classics + dumbbell &amp; arm-muscle workouts. Click any move to preview how FitPet frames your camera.
       </p>
     </div>
 
     <div class="ui-card card-dark reveal">
       <div class="exercise-grid" id="exerciseGrid"></div>
-      <div class="cam-guide-box" id="camGuide">
+      <div class="cam-guide-box">
         <div>
           <span class="mini-label" style="color: var(--lavender);">Camera Placement Guide</span>
-          <div id="camText" style="font-weight: 700; font-size: 1.05rem; margin-top: 4px;">
+          <div id="camText" style="font-weight: 700; font-size: 1.03rem; margin-top: 4px;">
             Push-ups: Place phone on floor 1.5–2 m to your side at ankle height for full-body angle tracking.
           </div>
         </div>
         <a href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer"
            style="background:var(--lime); color:var(--dark-text); padding:11px 20px; border-radius:999px; font-weight:800; text-decoration:none;">
-          Start Tracking →
+          Open FitPet →
         </a>
       </div>
     </div>
   </section>
 
-  <!-- AR Battles & Leaderboards -->
-  <section id="ar-battles" class="container">
+  <!-- SECTION 2: REP PRO -->
+  <section id="rep-pro" class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="pill-badge lav" style="margin-bottom: 10px;">Project 02 • Rep Pro</span>
+        <h2>1v1 camera push-up rivalry.</h2>
+      </div>
+      <p>
+        Sign in, find a rival or share a room code, tap <strong>Ready</strong> together, and race the 30, 60, or 90-second clock.
+      </p>
+    </div>
+
     <div class="bento">
-      <div class="ui-card card-dark span-7 reveal">
-        <span class="pill-badge lime" style="margin-bottom: 12px;">Server-Verified Multiplayer</span>
-        <h3>AR Battles &amp; Find-Local-Players</h3>
+      <div class="ui-card card-lavender span-7 reveal">
+        <div class="feature-icon">🛡️</div>
+        <h3>On-Device MediaPipe Pose Landmarker Lite</h3>
         <p style="margin-bottom: 14px;">
-          Opt in to appear on the local radar, challenge nearby walkers, runners, or gym-goers, and watch your pets clash in AR.
-          Player state, character power, and fight outcomes are calculated and distributed by the server for fair play.
+          Combines elbow angles, a side-on plank check, and shoulder travel to count clean push-ups and reject arm-only movement.
+          Camera permission is requested only when you tap <strong>Enable camera</strong>, and <strong>camera video is never sent to opponents</strong>.
         </p>
-        <p style="color: var(--lime); font-weight: 700;">
-          🏆 Two Leaderboards: Pet Power Leaderboard &amp; Activity Leaderboard + Tournaments
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a class="link-pill dark" href="https://rep-pro-kochi.onrender.com" target="_blank" rel="noopener noreferrer">
+            Launch Rep Pro Live ↗
+          </a>
+          <a class="link-pill dark" href="https://github.com/doyaldadu2/rep-pro-kochi" target="_blank" rel="noopener noreferrer">
+            GitHub Repo ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="ui-card card-dark span-5 reveal">
+        <div class="feature-icon">⚡</div>
+        <h3>Matchmaking, Rooms &amp; Leaderboards</h3>
+        <p style="margin-bottom: 10px;">
+          Pair with the next signed-in player via <strong>Find a Rival</strong> or create/join <strong>PeerJS room codes</strong> for direct score duels.
+        </p>
+        <p style="font-size: 0.88rem; color: var(--muted);">
+          Stack: HTML/CSS/JS • Node.js • Supabase Auth (Email + Google) • PeerJS • Deployed on Render.
         </p>
       </div>
 
-      <div class="ui-card card-lavender span-5 reveal" id="hackathon">
-        <span class="mini-label">Built For</span>
-        <h3 style="margin-top: 6px;">Codex Community Hackathon Kochi</h3>
-        <p style="font-weight: 600; margin-bottom: 10px;">
-          Fitness Edition • TinkerSpace Kochi<br />
-          Dec 10, 2026 (7:30 PM – 7:30 AM)
+      <div class="ui-card card-dark span-4 reveal">
+        <div class="feature-icon">⏱️</div>
+        <h3>30 / 60 / 90s Timed Rounds</h3>
+        <p>
+          Countdown starts when both players tap Ready, stops counting at zero, and crowns the winner with final scores.
         </p>
-        <p style="font-size: 0.9rem;">
-          Personalised AI training plans from age, height, and weight powered by OpenAI/Codex credits — Vercel-ready, open source, and free.
+      </div>
+
+      <div class="ui-card card-dark span-4 reveal">
+        <div class="feature-icon">🏋️</div>
+        <h3>Practice &amp; League Wins</h3>
+        <p>
+          Practice mode runs locally without affecting league standings; completed online duels count toward weekly &amp; all-time leaderboards and levels.
+        </p>
+      </div>
+
+      <div class="ui-card card-pink span-4 reveal">
+        <div class="feature-icon">🔐</div>
+        <h3>Supabase Auth + Google Sign-In</h3>
+        <p>
+          Protected profile, score, and matchmaking APIs verify each signed-in Supabase session, supporting email/password and Google OAuth.
         </p>
       </div>
     </div>
@@ -913,24 +963,33 @@
   <!-- Big Final Highlighted CTA -->
   <section class="container">
     <div class="final-banner reveal">
-      <h2>Ready to train together?</h2>
+      <h2>Pick your arena and start moving.</h2>
       <p>
-        Jump straight into the live web app, pick your low-poly companion, and turn today’s workout into unstoppable pet power.
+        Train your 3D AR pet in FitPet or challenge a friend to a 60-second push-up duel in Rep Pro.
       </p>
-      <a class="mega-cta" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
-        <span>FitPet — Train together</span>
-        <span class="arrow-circle">↗</span>
-      </a>
+      <div class="dual-cta-row" style="margin-bottom: 0;">
+        <a class="mega-cta lime-btn" href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">
+          <span>FitPet — Train together</span>
+          <span class="arrow-circle">↗</span>
+        </a>
+        <a class="mega-cta lav-btn" href="https://rep-pro-kochi.onrender.com" target="_blank" rel="noopener noreferrer">
+          <span>Rep Pro — Live Arena</span>
+          <span class="arrow-circle">↗</span>
+        </a>
+      </div>
     </div>
   </section>
 
   <footer class="container">
-    <span>FitPet • Tamagotchi + Pokémon + Duolingo Fitness Web App</span>
-    <span>Live App: <a href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">FitPet — Train together</a></span>
+    <span>Kochi Fitness Projects • FitPet &amp; Rep Pro</span>
+    <span>
+      <a href="https://fit-pet-orcin.vercel.app/auth" target="_blank" rel="noopener noreferrer">FitPet Live</a> •
+      <a href="https://rep-pro-kochi.onrender.com" target="_blank" rel="noopener noreferrer">Rep Pro Live</a> •
+      <a href="https://github.com/doyaldadu2/rep-pro-kochi" target="_blank" rel="noopener noreferrer">Rep Pro GitHub</a>
+    </span>
   </footer>
 
   <script>
-    // 12 camera-tracked exercises with camera placement tips
     const exercises = [
       { name: "Push-ups", tag: "Chest", tip: "Place phone on floor 1.5–2 m to your side at ankle height for full-body angle tracking." },
       { name: "Squats", tag: "Legs", tip: "Prop phone waist-high 2 m away at a 45° front-side angle so knees and hips stay in frame." },
@@ -962,7 +1021,7 @@
       grid.appendChild(btn);
     });
 
-    // Interactive Pet Tap micro-animation
+    // FitPet interactive pet tap
     let power = 2480;
     let level = 14;
     const petTap = document.getElementById("petTap");
@@ -973,7 +1032,29 @@
       petPower.textContent = `LVL ${level} • ${power.toLocaleString()} PWR`;
     });
 
-    // Scroll reveal observer
+    // Rep Pro interactive round timer & rep counter
+    let reps = 24;
+    let roundSec = 60;
+    const repDisplay = document.getElementById("repDisplay");
+    const updateRepDisplay = () => {
+      repDisplay.textContent = `${reps} REPS • ${roundSec}s ROUND`;
+    };
+
+    document.querySelectorAll(".chip-btn[data-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        roundSec = Number(btn.dataset.sec);
+        updateRepDisplay();
+      });
+    });
+
+    document.getElementById("addRepBtn").addEventListener("click", () => {
+      reps += 1;
+      updateRepDisplay();
+    });
+
+    // Scroll reveal
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
