@@ -6,8 +6,11 @@ can show the last good milestone.
 
 ---------------------------------------------------------------------------------------------------
 
+## Current user directive
+The latest user instruction supersedes older account-related steps below: FitPet is guest-only. Do not add Google or email sign-in, login routes, Supabase auth, or cloud-account setup. The app must open directly into the locally saved experience. See `docs/milestones/M01-login-onboarding.md` for the current M01 scope.
+
 ## 1. The product in one paragraph
-FitPet is a web app (no APK for now). The user logs in, picks one of 3 low-poly pets, taps an exercise, and the
+FitPet is a web app (no APK for now). The user opens the app as a local guest, picks one of 3 pets, taps an exercise, and the
 app explains where to place the phone camera, checks the framing, then counts reps and scores form with an
 on-device pose model (MediaPipe Pose Landmarker). Real work feeds the pet: **hard work x exercise hardness =
 powerful pet; more time = faster growth.** GPS tracks walk/run/cycle. Pets battle, climb leaderboards, buy
@@ -19,14 +22,14 @@ Core promise for judges: **no video leaves the phone; all rewards come from real
 ## 2. Stack (all free / open source)
 Vite + React + TypeScript, Tailwind, React Router, Zustand, zod, vitest,
 `@mediapipe/tasks-vision` (pose), `@google/model-viewer` (3D + AR), MapLibre GL JS + OpenStreetMap tiles,
-Supabase (auth + Postgres) via `@supabase/supabase-js`, Vercel serverless functions in `/api`.
+Vercel serverless functions in `/api`. Guest data is stored locally; there is no account backend.
 Check CURRENT docs for every library before using it. Versions: current stable.
 
 ## 3. Human setup (one time, before M00)
 1. Create a fresh folder:  `mkdir fitpet-web && cd fitpet-web && git init`
 2. Copy this kit in: `AGENTS.md` to the folder root, the `docs/` folder next to it.
 3. Create an empty GitHub repo, add it as `origin`.
-4. Create accounts (free): Vercel, Supabase. OpenAI API key (hackathon credits) for M08 only.
+4. Create a Vercel account for hosting. OpenAI credentials are optional only if a future AI coach service is requested.
 5. Install: Node LTS, git. Use a real Android phone with Chrome for testing (camera, GPS, AR need HTTPS + a phone).
 6. Open the folder in Codex.
 

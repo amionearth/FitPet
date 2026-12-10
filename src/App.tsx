@@ -91,6 +91,7 @@ export default function App() {
         <div className="challenge-copy"><span className="eyebrow">TODAY’S CHALLENGE · +25 COINS</span><h2>{challenge.title}</h2><p>{challenge.progress} of {challenge.target} {EXERCISES.find(e=>e.id===challenge.exerciseId)?.unit??'reps'} complete</p><div className="challenge-track"><i style={{width:Math.min(100,challenge.progress/challenge.target*100)+'%'}}/></div></div>
         {challenge.progress>=challenge.target?<button className="button button-ink" onClick={()=>{if(data.challenge?.completedAt)return;setData({...data,profile:{...profile!,coins:profile!.coins+25},challenge:{...challenge,completedAt:new Date().toISOString()}});setToast('Challenge complete · +25 coins');}}>Collect reward</button>:<button className="challenge-play" aria-label="Start today's workout" onClick={()=>nav('/train')}>→</button>}
       </div>
+      {coach&&<div className="coach-bubble"><span>✦ FITPET SAYS</span><p>{coach}</p></div>}
       <div className="companion-strip">
         <div className="companion-orb">{speciesInfo[pet.species].icon}</div><div className="companion-copy"><span className="eyebrow">{pet.stage.toUpperCase()} COMPANION · {life.toUpperCase()}</span><h2>{pet.name} is growing with you</h2><p>{Math.round(pet.growthXp)} growth XP · {pet.species}</p></div><button className="text-button" onClick={()=>nav('/profile')}>View <span>→</span></button>
       </div>

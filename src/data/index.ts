@@ -1,5 +1,5 @@
 import { localStore } from './localStore';
 import type { DataStore } from './DataStore';
 
-// Supabase is added in M01. Until then guest storage is the reliable default.
+// FitPet currently uses local guest storage; no account service is configured.
 export function getStore(): DataStore { return localStore; }

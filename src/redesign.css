@@ -138,3 +138,6 @@ body{background:#18181a;color:#f6f5f0}
  .footer{display:none}
 }
 @media(max-width:370px){.exercise-grid{grid-template-columns:1fr}.fitness-heading h1{font-size:43px}.dashboard-stat p{font-size:10px}}
+.coach-bubble{margin-top:13px;padding:14px 17px;border-radius:17px;background:#303034;border:1px solid #49494e}
+.coach-bubble span{font:10px 'DM Mono',monospace;letter-spacing:.08em;color:var(--lime)}
+.coach-bubble p{font-size:12px;color:#dedbda;line-height:1.5;margin:7px 0 0}

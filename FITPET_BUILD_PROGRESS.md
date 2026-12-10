@@ -14,8 +14,8 @@ This tracker reflects the requested guest-first scope. The UI reference is visua
 | 5 — Battles and AR | NOT STARTED | Production battle and AR flows need server logic, model assets, and device validation. Development battle preview is not a multiplayer feature. |
 | 6 — Nearby players and leaderboards | NOT STARTED | No location sharing, presence, consent controls, or server rankings. |
 | 7 — AI coach | NOT STARTED | The current encouragement is local template text; no OpenAI service is connected. |
-| 8 — UI redesign | IN PROGRESS | Home and workout screens now use the supplied charcoal, lime, lavender, and pink fitness direction. Responsive visual review and remaining screen polish are pending. |
-| 9 — QA and deployment | IN PROGRESS | Build and unit checks must be rerun after the UI changes. Vercel hosting and real-device camera/GPS checks are not verified in this workspace. |
+| 8 — UI redesign | IMPLEMENTED | Home and workout screens use the supplied charcoal, lime, lavender, and pink fitness direction, with responsive floating navigation. A live device visual review remains. |
+| 9 — QA and deployment | PARTIAL | Production build and unit tests pass. Vercel deployment and real-device camera/GPS checks are not verified in this workspace. |
 
 ## Latest UI and guest-mode changes
 
@@ -27,4 +27,7 @@ This tracker reflects the requested guest-first scope. The UI reference is visua
 
 ## Current verification
 
-Verification is pending after the latest screen and dependency changes. Known limitations above are not hidden by the redesigned interface.
+- `npm run build`: PASS after guest-only cleanup and UI redesign.
+- `npm test`: PASS — 4 tests passed.
+- Auth scan: PASS — no sign-in implementation or provider references remain in the app; remaining references are the explicitly superseded legacy roadmap note.
+- Vercel deployment and phone camera/GPS behavior: NOT VERIFIED.
