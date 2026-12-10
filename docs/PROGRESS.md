@@ -7,7 +7,7 @@
 | ID | Name | Status | Deployed & phone-tested | Notes |
 |---|---|---|---|---|
 | M00 | Foundation + first deploy | partial | no | SPA shell builds; Vercel identity verification/deployment still pending. |
-| M01 | Guest profile + onboarding | partial | no | Guest profile, pet selection, body stats, goal and bounds checks persist locally. Supabase/email/Google auth and cloud sync are not wired. |
+| M01 | Guest profile + onboarding | partial | no | Guest profile, pet selection, body stats, goal and bounds checks persist locally. Supabase email/Google authentication and own-profile persistence are wired but not configured or verified; guest data sync remains unimplemented. |
 | M02 | Pets + AR + abilities | partial | no | Three species and evolving stats/stages; emoji art only, no GLB/model-viewer or AR. |
 | M03 | Camera exercise tracking | partial | no | Local MediaPipe Lite model/WASM setup and experimental pose counter for selected reps; camera-angle/form thresholds need phone validation. |
 | M04 | XP, growth, pet life loop | partial | no | Formula, caps, stats, stages, hunger replenishment, streak, coins, coach template and unit tests. |
@@ -36,7 +36,7 @@
 
 ## Verification record
 - `npm run build`: PASS.
-- `npm test`: PASS (4 progression checks).
+- `npm test`: PASS (7 progression and auth-input checks).
 - Local HTTP smoke: PASS for Home, five deep links and PWA manifest.
 - Camera permissions, rep-count accuracy, AR, GPS and deployed `/api/health`: NOT TESTABLE HERE; no phone test was run and Vercel identity verification is pending.
 

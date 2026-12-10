@@ -20,11 +20,13 @@ Vite prints the local URL. Open it and use the bottom navigation. The Profile ta
 
 Import `amionearth/FitPet` in Vercel with the Vite preset, project root `./`, build command `npm run build`, and output directory `dist`. Pushes to the connected branch redeploy automatically. After deployment, open `/`, `/profile`, `/train`, `/map`, `/battle`, and `/shop`; refresh a deep link to verify the SPA rewrite. `/api/health` should return JSON on Vercel.
 
-Camera, GPS, and browser AR require HTTPS and supported device permissions. This build does not yet implement live camera rep counting or GPS route recording. It includes manual workout logging and clearly labelled demo route simulation.
+Camera, GPS, and browser AR require HTTPS and supported device permissions. Selected camera exercises have experimental local pose counting. Live GPS route recording is not implemented; the demo simulator is development-only.
 
 ## Environment and services
 
-No secrets are required for the local guest demo. Supabase variables are not yet connected to the UI/data store. Any future OpenAI key must be server-side only and must never use a `VITE_` prefix.
+Guest mode works without credentials. To enable account authentication, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project, then apply `supabase/migrations/0001_production_foundation.sql`. Configure the Supabase Auth site URL and redirect allow-list for localhost and your deployed domain. Enable Google as an Auth provider in the Supabase dashboard before using Google sign-in. Email verification and password reset require a working Supabase email template/provider.
+
+The browser client uses only Supabase's publishable key (the legacy anon JWT key is accepted). Never put a Supabase service-role key or `OPENAI_API_KEY` in a `VITE_` variable. Profile auth is wired, but the FitPet activity/pet data is still local and does not yet sync to the account.
 
 ## Architecture
 
@@ -33,11 +35,14 @@ No secrets are required for the local guest demo. Supabase variables are not yet
 - `src/config/`: exercise, game, and cosmetic catalog data.
 - `src/lib/progression.ts`: XP, stage, and care-state calculations.
 - `api/health.ts`: Vercel health endpoint.
+- `src/lib/supabase.ts` and `src/screens/AuthScreen.tsx`: optional Supabase auth client and account UI.
+- `supabase/migrations/0001_production_foundation.sql`: profile schema, new-user trigger, and row-level access policies.
 - `docs/DEMO_SCRIPT.md`: short demo and honest judge Q&A.
+- `FITPET_BUILD_PROGRESS.md`: production transformation phases, audit, and verification blockers.
 
 ## Current limitations
 
-- Guest mode only; no Supabase authentication or cloud sync.
+- Supabase email/OAuth session and profile-auth code is available when configured; guest activity, pet and rewards are not synchronized yet.
 - MediaPipe pose counting is available for selected rep movements but remains experimental; thresholds and camera angles need phone validation. Other movements use manual logging.
 - Map route display, profile seed, and rivals are demo data; no live route classifier or multiplayer backend.
 - Battles use a simplified client-side simulation. Cosmetics currently persist their equip state; rendered pet appearance is still an emoji placeholder, with no AR model assets.
