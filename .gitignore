@@ -6,3 +6,5 @@ dist/
 clips/
 .vercel/
 *.tsbuildinfo
+.local-tools/
+supabase/.temp/

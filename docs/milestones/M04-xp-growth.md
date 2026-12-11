@@ -1,6 +1,10 @@
 # M04 — XP, growth, and the pet life loop
 **Budget:** 1h  |  **Tag:** `part-4-done`  |  **Showcase:** "Harder exercise + better form = a stronger pet."  (M01-M04 = minimum viable demo)
 
+## Production transformation status
+
+Server-owned progression is in progress. Migration `0002_server_owned_progression.sql` creates account pets and client-reported activity records; `award_activity` calculates XP, caps, stat growth, streaks, daily challenge rewards and coins in one locked, idempotent transaction. `purchase_cosmetic` prices items on the server. Authenticated workout logging calls the award RPC; guest progression stays local. Device submissions remain explicitly `client_reported`, not verified. The migration and pgTAP file still need a Supabase database run.
+
 ## Paste this (or just say "Run the builder.")
 > Read AGENTS.md, docs/BUILDER.md, docs/REFERENCE.md, docs/PROGRESS.md and this file. Execute M04 only. Then run the After-Session Protocol and stop.
 

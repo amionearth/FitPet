@@ -7,10 +7,10 @@ can show the last good milestone.
 ---------------------------------------------------------------------------------------------------
 
 ## Current user directive
-The latest user instruction supersedes older account-related steps below: FitPet is guest-only. Do not add Google or email sign-in, login routes, Supabase auth, or cloud-account setup. The app must open directly into the locally saved experience. See `docs/milestones/M01-login-onboarding.md` for the current M01 scope.
+The current user instruction keeps local guest mode and does not require Google sign-in. Optional email/password accounts remain available when configured. Build real integrations; never simulate an account. Supabase operations remain unavailable until the owner supplies project configuration. See `docs/milestones/M01-login-onboarding.md` for the current M01 scope.
 
 ## 1. The product in one paragraph
-FitPet is a web app (no APK for now). The user opens the app as a local guest, picks one of 3 pets, taps an exercise, and the
+FitPet is a web app (no APK for now). The user creates an account or continues as a local guest, picks a pet, taps an exercise, and the
 app explains where to place the phone camera, checks the framing, then counts reps and scores form with an
 on-device pose model (MediaPipe Pose Landmarker). Real work feeds the pet: **hard work x exercise hardness =
 powerful pet; more time = faster growth.** GPS tracks walk/run/cycle. Pets battle, climb leaderboards, buy
@@ -21,15 +21,15 @@ Core promise for judges: **no video leaves the phone; all rewards come from real
 
 ## 2. Stack (all free / open source)
 Vite + React + TypeScript, Tailwind, React Router, Zustand, zod, vitest,
-`@mediapipe/tasks-vision` (pose), `@google/model-viewer` (3D + AR), MapLibre GL JS + OpenStreetMap tiles,
-Vercel serverless functions in `/api`. Guest data is stored locally; there is no account backend.
+`@mediapipe/tasks-vision` (pose), `@google/model-viewer` (3D + AR), MapLibre GL JS + a configured tile provider,
+Supabase Auth and Postgres, and Vercel serverless functions in `/api`.
 Check CURRENT docs for every library before using it. Versions: current stable.
 
 ## 3. Human setup (one time, before M00)
 1. Create a fresh folder:  `mkdir fitpet-web && cd fitpet-web && git init`
 2. Copy this kit in: `AGENTS.md` to the folder root, the `docs/` folder next to it.
 3. Create an empty GitHub repo, add it as `origin`.
-4. Create a Vercel account for hosting. OpenAI credentials are optional only if a future AI coach service is requested.
+4. Create Supabase and Vercel projects. Google OAuth is out of scope. OpenAI credentials are optional until the AI milestone.
 5. Install: Node LTS, git. Use a real Android phone with Chrome for testing (camera, GPS, AR need HTTPS + a phone).
 6. Open the folder in Codex.
 
@@ -137,12 +137,13 @@ NEXT: M0Y <name> — say "Run the builder."
 
 ## 9. Environment variables
 ```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=  # browser safe; never use a service key here
 OPENAI_API_KEY=          # server only (Vercel env, never VITE_ prefixed)
 OPENAI_MODEL=            # choose the cheapest small model listed in current OpenAI docs
 LLM_ENABLED=true         # kill switch to protect credits
 ```
+Email authentication is configured in Supabase Auth. The Edge Function service-role secret is configured as a Supabase Function secret, never in the Vite environment.
 
 ## 10. Deploy notes
 - **Vercel (primary):** import the GitHub repo; framework preset Vite; `vercel.json` rewrites everything except `/api/*` to `/index.html`.

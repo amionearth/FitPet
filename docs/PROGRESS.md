@@ -1,38 +1,26 @@
 # FitPet build progress
 
 ## Current pointer
-**NEXT MILESTONE: M02 fitness tracking and companion polish**
+**NEXT MILESTONE: M04 — server-owned progression integration checks**
 
-## Milestone status
-| ID | Name | Status | Evidence / remaining work |
-|---|---|---|---|
-| M00 | Foundation + first deploy | PARTIAL | Vite app builds; Vercel deployment and phone review still need verification. |
-| M01 | Guest profile + onboarding | DONE | Local guest profile and companion setup persist in browser storage. Login and cloud accounts are out of scope. |
-| M02 | Pets + AR + abilities | PARTIAL | Companion stages and stats work locally; only emoji artwork, no 3D model or AR flow. |
-| M03 | Camera exercise tracking | PARTIAL | Experimental MediaPipe counter supports selected movements; needs camera-angle and device validation. |
-| M04 | XP, growth, pet life loop | LOCAL ONLY | Progression, streaks, care state, and challenge rewards run in the browser. |
-| M05 | GPS tracking + map | PARTIAL | Location permission check exists; live route recording is not implemented. |
-| M06 | Battles + leaderboards | DEMO ONLY | Seeded local battle preview; no multiplayer or server-backed leaderboard. |
-| M07 | Shop + coins | DEMO ONLY | Local cosmetic catalog; production purchase flow is not implemented. |
-| M08 | Coach + plan | LOCAL ONLY | Template encouragement and static guidance; no AI service is connected. |
-| M09 | Care, revival, challenges | PARTIAL | Local care state and daily challenge exist; full validation and countdown QA remain. |
-| M10 | Demo mode + polish | PARTIAL | Development seed/reset controls exist; phone, install, accessibility, and performance review remain. |
+The detailed phase plan, audit, evidence and blockers are maintained in FITPET_BUILD_PROGRESS.md.
 
-## What works
-- Vite, React, and TypeScript production build.
-- Guest-first app entry with local browser persistence and no sign-in screen.
-- Profile and companion setup, exercise selection, manual workout logging, activity history, and local progression.
-- Seven-day activity summary, daily challenge progress, streak and pet growth on the redesigned dashboard.
-- Experimental local camera rep counter for selected movements.
-- Unit coverage for progression rules.
+## Current status
+| Phase | Status | Remaining evidence |
+|---|---|---|
+| M00 — Repository audit | COMPLETE | Repository architecture and limitations have been inspected and documented. |
+| M01 — Accounts and profile | IMPLEMENTED — NOT VERIFIED | Frontend, migration and Edge Function code exist. Google sign-in is omitted by user direction. Live Supabase email, reset, RLS tests and delete acceptance need project credentials and a running local/remote project. |
+| M02 — Fitness tracking | TESTED — DEVICE TEST PENDING | Pose logic, filtered GPS sessions, native Android step sensor and map fallback exist; no phone is attached. |
+| M03 — 3D pets | TESTED — DEVICE TEST PENDING | Six procedural GLBs render in browser onboarding, home and profile. Android, AR and skeletal-rig QA remain. |
+| M04 — Server progression | IN PROGRESS | Authenticated RPC integration plus SQL for server-calculated XP, pet stats, streaks, daily challenge coins and cosmetic purchases. Live Supabase migration/RLS acceptance remains. |
+| M05 — Battles and AR | NOT STARTED | Server combat engine, persisted matches, real models and device-aware AR fallback. |
+| M06 — Nearby players and leaderboards | NOT STARTED | Explicit opt-in presence and server-ranked real users. |
+| M07 — OpenAI coach | NOT STARTED | Secure backend AI service and validated tools. |
+| M08 — UI redesign | TESTED — DEVICE TEST PENDING | Dashboard, guest/account screens and 3D pet surfaces were smoke-checked in browser; phone review remains. |
+| M09 — QA and deployment | IN PROGRESS | 17 unit tests, GLB validation, zero-vulnerability audit, browser smoke checks and Android debug build pass; database/device/deployment checks remain. |
 
-## Known limitations / verification
-- The guest journey lives in this browser. Clearing site storage or switching devices loses access to it.
-- Camera rep counting is experimental and needs validation on a physical phone.
-- Map checks location permission but does not record a real route.
-- Battle and shop are development previews; online opponents, cloud save, secure server rewards, and payments are not implemented.
-- Real 3D/AR pets and AI coaching are not implemented.
-- Vercel hosting and phone QA remain unverified.
+## Existing working features to preserve
+Manual workout logging, local guest persistence, current XP formula and caps, stat growth, pet stages/care, daily challenges, cosmetics, safety copy, MediaPipe local assets, and responsive routing.
 
-## Detailed current tracker
-See FITPET_BUILD_PROGRESS.md. It records the current guest-only scope and verification state.
+## Known demo limitations
+Camera counting still needs phone validation, background GPS/step collection is limited, battles and shop remain production-gated, and the coach is a local template. These must not be described as finished integrations.

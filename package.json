@@ -8,9 +8,17 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "setup:models": "node scripts/setup-models.js"
+    "setup:models": "node scripts/setup-models.js",
+    "assets:pets": "node scripts/generate-low-poly-pets.js",
+    "assets:validate": "node scripts/validate-pet-models.js",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/geolocation": "^8.2.6",
+    "@capgo/capacitor-pedometer": "^8.0.58",
     "@google/model-viewer": "^4.4.0",
     "@mediapipe/tasks-vision": "^1.3.0",
     "@supabase/supabase-js": "^2.120.0",
@@ -25,10 +33,14 @@
     "zustand": "latest"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "jsdom": "^31.1.0",
     "typescript": "latest",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
