@@ -1,36 +1,53 @@
-# M05 — GPS tracking + map
-**Budget:** 1h  |  **Tag:** `part-5-done`  |  **Showcase:** "Auto-detects walk, run or cycle and rejects vehicles."
+# M02 — Free map, GPS tracking, and route persistence
 
-## Paste this (or just say "Run the builder.")
-> Read AGENTS.md, docs/BUILDER.md, docs/REFERENCE.md, docs/PROGRESS.md and this file. Execute M05 only. Then run the After-Session Protocol and stop.
+**Status:** PARTIAL — implementation is local; database and physical-device verification remain pending.
 
-## Goal
-Outdoor workouts: start a GPS session, see a live route on a map, detect walk/run/cycle from speed, reject vehicle speeds and teleports, and feed the same XP pipeline from M04. Show nearby gyms on the map. A "Simulate" button makes it demoable indoors.
+## Scope
 
-## Prerequisites
-M04 done.
+Use MapLibre GL JS, OpenStreetMap data, OpenFreeMap's public Liberty style, and browser or native geolocation. No Google Maps, paid Mapbox service, paid routing API, or public OpenStreetMap community tile server is used. The map style is configurable through `VITE_MAP_STYLE_URL`, with OpenFreeMap as the default.
 
-## Build tasks
-1. `src/lib/gps.ts` (pure, tested): haversine distance, `smoothSpeed(points)`, `classify(speedKmh)` (walk < 7, run 7-15, cycle > 15; sustained over 30 km/h for 30 s = vehicle, rejected), sample filtering (ignore accuracy > 30 m, ignore jumps implying > 50 m/s, ignore stationary jitter below 0.5 m/s), distance accumulation, pace. Classification uses a rolling 30 s window.
-2. `useGpsSession` hook: `navigator.geolocation.watchPosition` (high accuracy), Screen Wake Lock API to keep the screen on while tracking (handle unsupported gracefully), pause/resume/stop, permission errors with friendly text. Use computed speed from points because `coords.speed` can be null.
-3. `GpsWorkoutScreen`: MapLibre GL JS map with OpenStreetMap raster tiles (include attribution; keep tile usage light), live route polyline, current position marker, big stats (distance, time, pace, detected activity), Start/Pause/Stop. Auto-switch the exercise between walk/run/cycle as classification changes, with min 20 s hysteresis; at stop, split the session by activity segments and save one activity per segment.
-4. On save: use M04's XP pipeline (work = km * 20). Store the route in `activities.route` (simplified polyline, max ~300 points).
-5. **Simulate button**: plays a prebuilt GPS path (about 1.5 km loop) at selectable speed (walk/run/cycle/car) through the SAME pipeline, so the demo works indoors and shows vehicle rejection.
-6. Gym finder: Overpass API query for `leisure=fitness_centre` within ~3 km of the user (or map center), cached in localStorage for 24 h, markers with names; if the request fails use a small bundled fallback list for Kochi (Kalamassery/CUSAT/Edappally area, clearly labelled sample data).
-7. Gym check-in: if the user stays within 50 m of a gym marker for 20 min, offer "Log gym session" (flat small bonus, e.g. 20 growth_xp once per day). Simulated via a debug button.
-8. Map screen shows saved routes (last 5) and gyms.
+This milestone does not include address search, turn-by-turn navigation, nearby places, or simulated production coordinates.
 
-## Acceptance tests
-- Unit tests: classification thresholds, vehicle rejection, teleport rejection, jitter filtering, distance math.
-- Simulate "run" for 1.5 km adds XP with activity=run; simulate "car" is rejected with a message.
-- On a phone outdoors: a short walk draws a route and adds XP (human test).
-- Without network, the Overpass fallback list appears.
+## Implemented
 
-## Human steps
-Test one real 5-minute walk outside on the deployed URL. Record M05.mp4 (map + simulate).
+- Lazy-loaded MapLibre map with Liberty vector tiles, zoom controls, route line, start/finish markers, location dot, GPS accuracy radius, panning, and follow-user behavior.
+- Visible OpenFreeMap, OpenMapTiles, and OpenStreetMap attribution.
+- A user-initiated location action, so geolocation permission is requested only after the user taps the control.
+- Browser `navigator.geolocation.watchPosition()` for web; Capacitor Geolocation for native builds.
+- Start, pause, resume, finish, and route discard controls. Session state is scoped and stored locally; backgrounding pauses the active session.
+- Accuracy, stationary-jitter, timestamp, and selected-activity speed-jump filtering; Haversine distance, pace, speed, and accuracy calculations.
+- Route history selection and persistence in local guest storage.
+- Migration `0003_open_gps_routes.sql`: a server-owned GPS RPC validates route coordinates, timestamps, plausible segment speed, reported distance, and idempotency before the existing progression transaction awards cloud XP.
+- GPS history restore from authenticated Supabase activity and award rows.
+- Failed cloud saves remain available as a local pending route with a retry action.
 
-## Cut list
-Drop gym check-in, drop route history, drop activity segment splitting (classify the whole session by median speed).
+## Not implemented or not verified
 
-## Fail-safe
-Use the Simulate button; GPS indoors is unreliable.
+- Migration has not run against Supabase. The workspace has no Supabase CLI, no Supabase environment values, and the Docker daemon is not running.
+- Phone testing for browser permissions, GPS signal loss, iOS/Android behavior, tile cache behavior, background interruption, and real route measurements remains pending.
+- The server can verify that coordinates and reported distance are internally consistent, but cannot prove that client-provided coordinates came from a physical device. Cloud route trust remains `client_reported`.
+- No offline basemap downloads, address search, route directions, or nearby place discovery.
+
+## Acceptance checks
+
+- Unit tests cover Haversine distance, accuracy circles, poor-fix rejection, duplicate points, speed-jump rejection, route metrics, and configurable map-style resolution.
+- The OpenFreeMap Liberty style endpoint returned HTTP 200 during implementation.
+- Build and unit tests pass locally.
+- Database acceptance is not run until Supabase CLI and Docker are available.
+- Physical-device GPS acceptance is not testable in this workspace.
+
+## Phone test
+
+After the migration is applied and the app is deployed to HTTPS:
+1. Open Map and tap **Find my location**; grant location permission.
+2. Verify the street map centers on the device and the marker accuracy radius is visible.
+3. Tap **Start walking**, move outside for at least 30 m, and confirm the route and distance update.
+4. Pan the map; confirm follow mode stops. Tap **Follow location** to center the moving marker again.
+5. Pause, resume, finish, then select the saved route in history.
+6. Repeat once with poor GPS reception or temporarily disabled location permission and confirm the error is clear and the unfinished route can resume.
+
+## Human setup
+
+Apply `supabase/migrations/0003_open_gps_routes.sql` after migrations 0001 and 0002. Set `VITE_MAP_STYLE_URL` only if overriding the no-key OpenFreeMap default. Test using a physical phone and HTTPS.
+
+

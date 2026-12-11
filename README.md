@@ -2,7 +2,7 @@
 
 ## Tracking and Android
 
-FitPet keeps guest workout data on this device. GPS recording uses the selected activity type, accuracy and movement filters, and saves a route locally. It pauses when the app is backgrounded. The recorded path preview works without map tiles; a real MapLibre basemap requires a legitimate provider style URL in `VITE_MAP_STYLE_URL` (for example, a MapTiler account and style URL). Attribution configured by the style is displayed by MapLibre.
+FitPet uses MapLibre GL JS with OpenFreeMap's Liberty style and OpenStreetMap data by default. No map key or paid map API is required. Users choose when to share their location through the browser or native geolocation permission prompt. GPS activities use filtered device coordinates and haversine distance; sessions pause in the background. Guest routes persist on the device. Connected routes are saved with the server progression transaction and can be restored from the account. The public OpenFreeMap service currently advertises free commercial use without request limits, but provides no SLA and may change or discontinue; app hosting, database and other infrastructure can still have costs. See [OpenFreeMap](https://openfreemap.org/) and its [Terms of Service](https://openfreemap.org/tos/).
 
 Camera workouts use the local MediaPipe Pose Landmarker model. The angle-based counter has per-exercise thresholds, pose visibility checks, a start-position calibration, temporal smoothing and a full-cycle gate. Some movements remain beta; manual logging is available for every exercise. This is not a validated exercise form or medical assessment.
 
@@ -16,7 +16,7 @@ npm run cap:sync
 npm run cap:android
 ```
 
-Android Studio and an Android device or emulator are required for native permission, GPS, camera and sensor QA. Add a real map style URL to `.env.local` only after choosing a tile provider with terms and limits appropriate to the deployment.
+Android Studio and an Android device or emulator are required for native permission, GPS, camera and sensor QA. `VITE_MAP_STYLE_URL` defaults to `https://tiles.openfreemap.org/styles/liberty`; it can be overridden with another compatible MapLibre style URL. Do not substitute the OpenStreetMap community tile server as an unrestricted production tile API.
 
 FitPet is a mobile-first fitness companion with local guest play and optional email/password accounts. Google sign-in is intentionally omitted. The current build can run without cloud credentials; live account operations remain unverified until a Supabase project is configured.
 

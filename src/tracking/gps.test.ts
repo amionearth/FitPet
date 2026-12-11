@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterGpsPoint, haversineMeters, routeMetrics, type GpsPoint } from './gps';
+import { accuracyCircleCoordinates, filterGpsPoint, haversineMeters, routeMetrics, type GpsPoint } from './gps';
 
 const point = (latitude: number, timestamp: number, accuracy = 5): GpsPoint => ({ latitude, longitude: 77, accuracy, timestamp });
 
@@ -23,5 +23,11 @@ describe('GPS filtering and metrics', () => {
     expect(summary.averageKmh).toBeGreaterThan(0);
     expect(summary.currentKmh).toBeGreaterThan(0);
     expect(summary.paceSecondsPerKm).toBeGreaterThan(0);
+  });
+  it('builds a closed accuracy radius around a real location', () => {
+    const ring = accuracyCircleCoordinates({ latitude: 10, longitude: 77, accuracy: 25 });
+    expect(ring).toHaveLength(49);
+    expect(ring[0]).toEqual(ring.at(-1));
+    expect(haversineMeters({ latitude: 10, longitude: 77 }, { latitude: ring[0][1], longitude: ring[0][0] })).toBeCloseTo(25, 0);
   });
 });

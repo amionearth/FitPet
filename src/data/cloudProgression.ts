@@ -26,6 +26,22 @@ const serverAwardSchema = z.object({
   trust_level:z.literal('client_reported'), ruleset_version:z.literal(1),
 });
 
+const routePointSchema = z.object({
+  latitude:z.number().min(-90).max(90), longitude:z.number().min(-180).max(180),
+  accuracy:z.number().min(0).max(35), timestamp:z.number().int().nonnegative(),
+});
+const cloudActivitySchema = z.object({
+  id:z.string().uuid(), exercise_id:z.string().min(1), amount:z.coerce.number().positive(),
+  unit:z.enum(['reps','seconds','km']), duration_seconds:z.coerce.number().int().positive(),
+  source:z.enum(['camera','gps','manual']), weight_kg:z.coerce.number().positive().nullable(),
+  route:z.array(routePointSchema).max(7200).default([]), average_speed_kmh:z.coerce.number().nonnegative().nullable(),
+  max_speed_kmh:z.coerce.number().nonnegative().nullable(), pace_seconds_per_km:z.coerce.number().nonnegative().nullable(),
+  average_gps_accuracy_m:z.coerce.number().nonnegative().nullable(), created_at:z.string().min(1),
+});
+const cloudAwardHistorySchema = z.object({
+  activity_id:z.string().uuid(), session_xp:z.coerce.number().int().nonnegative(), growth_xp:z.coerce.number().int().nonnegative(),
+});
+
 export function mapCloudPet(row: unknown): Pet {
   const value=petRowSchema.parse(row);
   return { id:value.id,name:value.name,species:value.species as Species,stage:value.stage,
@@ -59,14 +75,53 @@ export async function createCloudStarterPet(pet:Pet):Promise<Pet> {
   return mapCloudPet(response.pet);
 }
 
-export async function awardCloudActivity(input:{requestId:string;petId:string;exerciseId:string;amount:number;durationSeconds:number;source:Exclude<Activity['source'],'demo'>;weightKg?:number}) {
+export async function awardCloudActivity(input:{requestId:string;petId:string;exerciseId:string;amount:number;durationSeconds:number;source:Exclude<Activity['source'],'demo'>;weightKg?:number;route?:GpsActivityRoute;averageSpeedKmh?:number;maxSpeedKmh?:number;paceSecondsPerKm?:number;averageGpsAccuracyM?:number}) {
   if(!supabase)throw new Error('Supabase is not configured.');
-  const {data,error}=await supabase.rpc('award_activity',{
-    p_client_request_id:input.requestId,p_pet_id:input.petId,p_exercise_id:input.exerciseId,
-    p_amount:input.amount,p_duration_seconds:input.durationSeconds,p_source:input.source,p_weight_kg:input.weightKg??null,
-  });
+  let data:unknown,error:unknown;
+  if(input.source==='gps'){
+    if(!input.route||input.route.length<2)throw new Error('A real GPS route is required before saving an outdoor activity.');
+    const route= z.array(routePointSchema).min(2).max(7200).parse(input.route);
+    ({data,error}=await supabase.rpc('record_gps_activity',{
+      p_client_request_id:input.requestId,p_pet_id:input.petId,p_exercise_id:input.exerciseId,
+      p_amount:input.amount,p_duration_seconds:input.durationSeconds,p_route:route,
+    }));
+  }else{
+    ({data,error}=await supabase.rpc('award_activity',{
+      p_client_request_id:input.requestId,p_pet_id:input.petId,p_exercise_id:input.exerciseId,
+      p_amount:input.amount,p_duration_seconds:input.durationSeconds,p_source:input.source,p_weight_kg:input.weightKg??null,
+    }));
+  }
   if(error)throw error;
   return parseCloudAward(data);
+}
+
+export type GpsActivityRoute=Array<{latitude:number;longitude:number;accuracy:number;timestamp:number}>;
+
+export async function loadCloudActivityHistory(userId:string):Promise<Activity[]>{
+  if(!supabase)throw new Error('Supabase is not configured.');
+  const [sessions,awards]=await Promise.all([
+    supabase.from('activity_sessions').select('id,exercise_id,amount,unit,duration_seconds,source,weight_kg,route,average_speed_kmh,max_speed_kmh,pace_seconds_per_km,average_gps_accuracy_m,created_at').eq('owner_id',userId).order('created_at',{ascending:false}).limit(100),
+    supabase.from('progression_awards').select('activity_id,session_xp,growth_xp').eq('owner_id',userId).order('awarded_at',{ascending:false}).limit(100),
+  ]);
+  if(sessions.error)throw sessions.error;
+  if(awards.error)throw awards.error;
+  const awardById=new Map<string,z.infer<typeof cloudAwardHistorySchema>>();
+  for(const raw of awards.data??[]){const award=cloudAwardHistorySchema.parse(raw);awardById.set(award.activity_id,award);}
+  const activities:Activity[]=[];
+  for(const raw of sessions.data??[]){
+    const row=cloudActivitySchema.parse(raw),award=awardById.get(row.id);
+    if(!award)continue;
+    activities.push({
+      id:row.id,exerciseId:row.exercise_id,amount:row.amount,unit:row.unit,xp:award.session_xp,sessionXp:award.session_xp,
+      growthXp:award.growth_xp,durationSeconds:row.duration_seconds,formScore:row.source==='camera'?0.85:1,
+      weightKg:row.weight_kg??undefined,source:row.source,
+      ...(row.route.length?{route:row.route}:{}),averageSpeedKmh:row.average_speed_kmh??undefined,
+      maxSpeedKmh:row.max_speed_kmh??undefined,paceSecondsPerKm:row.pace_seconds_per_km??undefined,
+      averageGpsAccuracyM:row.average_gps_accuracy_m??undefined,
+      provenance:row.source==='gps'?'device-gps':row.source==='camera'?'camera-landmarks':'manual-entry',createdAt:row.created_at,
+    });
+  }
+  return activities;
 }
 
 export async function purchaseCloudCosmetic(requestId:string,itemId:string) {

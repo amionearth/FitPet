@@ -46,3 +46,21 @@ export function routeMetrics(points: GpsPoint[], elapsedSeconds: number) {
     : last?.speed != null && last.speed >= 0 ? last.speed * 3.6 : 0;
   return { distanceMeters, averageKmh, maxKmh, currentKmh, paceSecondsPerKm };
 }
+
+export function accuracyCircleCoordinates(point: Pick<GpsPoint, 'latitude' | 'longitude' | 'accuracy'>, segments = 48): [number, number][] {
+  const earthRadius = 6_371_000;
+  const latitude = toRadians(point.latitude);
+  const radius = Math.max(0, Math.min(1000, point.accuracy));
+  const safeSegments = Math.max(8, Math.floor(segments));
+  const ring: [number, number][] = [];
+  for (let index = 0; index <= safeSegments; index += 1) {
+    const bearing = 2 * Math.PI * index / safeSegments;
+    const latitudeOffset = radius / earthRadius * Math.cos(bearing);
+    const longitudeOffset = radius / (earthRadius * Math.max(0.000001, Math.cos(latitude))) * Math.sin(bearing);
+    ring.push([
+      point.longitude + longitudeOffset * 180 / Math.PI,
+      Math.max(-90, Math.min(90, point.latitude + latitudeOffset * 180 / Math.PI)),
+    ]);
+  }
+  return ring;
+}

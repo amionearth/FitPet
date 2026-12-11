@@ -21,7 +21,7 @@ Core promise for judges: **no video leaves the phone; all rewards come from real
 
 ## 2. Stack (all free / open source)
 Vite + React + TypeScript, Tailwind, React Router, Zustand, zod, vitest,
-`@mediapipe/tasks-vision` (pose), `@google/model-viewer` (3D + AR), MapLibre GL JS + a configured tile provider,
+`@mediapipe/tasks-vision` (pose), `@google/model-viewer` (3D + AR), MapLibre GL JS + OpenStreetMap data from OpenFreeMap's public Liberty style by default,
 Supabase Auth and Postgres, and Vercel serverless functions in `/api`.
 Check CURRENT docs for every library before using it. Versions: current stable.
 
@@ -116,7 +116,7 @@ NEXT: M0Y <name> — say "Run the builder."
 | AR                           | 3D viewer, plus the AR screen recording (M02.mp4) |
 | Camera tracking              | Setup guide + framing check + skeleton overlay + `?debug=1` angle panel; then M03.mp4 |
 | MediaPipe too slow           | Lower camera resolution; then "Test with a video file" button; then M03.mp4 |
-| GPS                          | "Simulate run" button |
+| GPS                          | Show the saved route and explain that live tracking needs device location permission; do not fabricate a route in production |
 | Supabase / login             | Guest mode (localStorage) |
 | OpenAI API                   | Fallback messages (identical UI) |
 | Whole live site              | `demo` branch URL, then the last good Vercel deployment, then the recordings |

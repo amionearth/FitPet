@@ -12,15 +12,16 @@ import { GAME, PET_STATS, type PetStat } from './config/game';
 import { SHOP_ITEMS } from './config/shop';
 import { localStore } from './data/localStore';
 import { loadCloudProfile, saveCloudProfile } from './data/cloudProfiles';
-import { awardCloudActivity, createCloudStarterPet, loadCloudPet } from './data/cloudProgression';
+import { awardCloudActivity, createCloudStarterPet, loadCloudActivityHistory, loadCloudPet } from './data/cloudProgression';
 import { guestImportKey, importGuestJourney, markGuestImportSkipped, wasGuestImportSkipped } from './data/guestMigration';
 import { growthReward, petLifeState, stageForXp } from './lib/progression';
+import { createId } from './lib/id';
 import type { Activity, AppData, FitnessLevel, Goal, Pet, Profile, Species } from './data/types';
 
 const empty: AppData = { profile: null, pet: null, activities: [], inventory: [], equippedItems: {}, challenge: null, demoMode: false };
 const speciesInfo: Record<Species, { icon: string; desc: string }> = { dog:{icon:'🐕',desc:'Friendly, energetic, balanced'},cat:{icon:'🐈',desc:'Quick, observant, agile'},fox:{icon:'🦊',desc:'Quick, curious, agile'},rabbit:{icon:'🐇',desc:'Light, swift, enduring'},bear:{icon:'🐻',desc:'Strong, sturdy, resilient'},bird:{icon:'🦜',desc:'Light, swift, enduring'} };
 const clamp = (n:number,min:number,max:number) => Math.max(min,Math.min(max,n));
-const id = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+const id = createId;
 const dateKey = () => new Date().toISOString().slice(0,10);
 const statName = (s:string) => s[0].toUpperCase()+s.slice(1);
 const activityOptions = ['Strength','Walking','Running','Cycling','Mobility','Yoga'];
@@ -34,11 +35,13 @@ export default function App() {
   const [name,setName] = useState(''), [goal,setGoal] = useState<Goal>('stay_fit'), [level,setLevel] = useState<FitnessLevel>('beginner'), [age,setAge] = useState(0), [height,setHeight] = useState(0), [bodyWeight,setBodyWeight] = useState(0);
   const [preferredActivities,setPreferredActivities]=useState<string[]>(['Strength']), [dailyStepTarget,setDailyStepTarget]=useState(7000), [preferredWorkoutDays,setPreferredWorkoutDays]=useState<number[]>([1,3,5]);
   const [battle,setBattle] = useState<{opponent:string;log:string[];won:boolean}|null>(null), [coach,setCoach] = useState('');
+  const [selectedRouteId,setSelectedRouteId]=useState('');
   const nav=useNavigate();
   const [cameraActive,setCameraActive]=useState(false);
   const [migrationPrompt,setMigrationPrompt]=useState(false), [migrationBusy,setMigrationBusy]=useState(false), [migrationError,setMigrationError]=useState('');
   const cloudProfileLoadedFor=useRef('');
   const cloudPetLoadedFor=useRef('');
+  const cloudActivityLoadedFor=useRef('');
   useEffect(()=>{ localStore.read().then(x=>setData(x)).finally(()=>setLoading(false)); },[]);
   useEffect(()=>{ if(!loading) save(data); },[data,loading]);
   useEffect(()=>{ if(!toast)return; const t=setTimeout(()=>setToast(''),2800); return ()=>clearTimeout(t); },[toast]);
@@ -70,6 +73,17 @@ export default function App() {
     return()=>{active=false;};
   },[auth.mode,auth.user?.id,auth.loading,loading,data.profile?.id,data.profile?.onboarded,data.pet?.id]);
   useEffect(()=>{
+    const userId=auth.user?.id;
+    if(auth.mode!=='account'||!userId||loading||data.profile?.id!==userId||cloudActivityLoadedFor.current===userId)return;
+    let active=true;
+    void loadCloudActivityHistory(userId).then(history=>{
+      if(!active)return;
+      cloudActivityLoadedFor.current=userId;
+      setData(current=>current.profile?.id===userId?{...current,activities:history}:current);
+    }).catch(()=>{if(active)setToast('Could not load your saved workout history from the account.');});
+    return()=>{active=false;};
+  },[auth.mode,auth.user?.id,loading,data.profile?.id]);
+  useEffect(()=>{
     const userId=auth.user?.id, current=data.profile;
     if(auth.mode!=='account'||!userId||loading||!current?.onboarded)return;
     let active=true;
@@ -89,23 +103,28 @@ export default function App() {
   const weeklyXp=data.activities.filter(a=>Date.now()-Date.parse(a.createdAt)<7*86400000).reduce((n,a)=>n+a.growthXp,0);
   const challenge=useMemo(()=>data.challenge ?? {id:dateKey(),kind:'daily' as const,title:'A little movement today',exerciseId:'squat',target:20,progress:0,createdAt:new Date().toISOString()},[data.challenge]);
   const ensureChallenge=(d:AppData):AppData=>d.challenge?d:{...d,challenge:{id:dateKey(),kind:'daily' as const,title:'A little movement today',exerciseId:'squat',target:20,progress:0,createdAt:new Date().toISOString()}};
-  const logActivity=(exerciseId:string,qty:number,source:Activity['source']='manual',durationSeconds=600,customUnit?:string,tracking?:Pick<Activity,'route'|'averageSpeedKmh'|'maxSpeedKmh'|'paceSecondsPerKm'|'averageGpsAccuracyM'|'provenance'>)=>{
+  const logActivity=async(exerciseId:string,qty:number,source:Activity['source']='manual',durationSeconds=600,customUnit?:string,tracking?:Pick<Activity,'route'|'averageSpeedKmh'|'maxSpeedKmh'|'paceSecondsPerKm'|'averageGpsAccuracyM'|'provenance'>,requestId?:string):Promise<boolean>=>{
     const currentProfile=data.profile, currentPet=data.pet;
-    if(!currentProfile||!currentPet){nav('/profile');setToast('Meet your companion first');return;}
+    if(!currentProfile||!currentPet){nav('/profile');setToast('Meet your companion first');return false;}
     if(auth.mode==='account'&&auth.user?.id===currentProfile.id&&!data.demoMode&&source!=='demo'){
       const exercise=EXERCISES.find(item=>item.id===exerciseId);
-      if(!exercise){setToast('This activity is not supported by cloud progression.');return;}
-      const requestId=id(),createdAt=new Date().toISOString();
-      void (async()=>{
+      if(!exercise){setToast('This activity is not supported by cloud progression.');return false;}
+      const requestKey=requestId??id(),createdAt=new Date().toISOString();
+      try{
         const serverPet=await loadCloudPet(auth.user!.id)??await createCloudStarterPet(currentPet);
-        const award=await awardCloudActivity({requestId,petId:serverPet.id,exerciseId,amount:qty,durationSeconds,source,weightKg:exercise.weighted?weight:undefined});
+        const route=tracking?.route?.map(point=>({latitude:point.latitude,longitude:point.longitude,accuracy:point.accuracy??5,timestamp:point.timestamp??Date.parse(createdAt)}));
+        const award=await awardCloudActivity({requestId:requestKey,petId:serverPet.id,exerciseId,amount:qty,durationSeconds,source,weightKg:exercise.weighted?weight:undefined,...(route?{route}:{}),averageSpeedKmh:tracking?.averageSpeedKmh,maxSpeedKmh:tracking?.maxSpeedKmh,paceSecondsPerKm:tracking?.paceSecondsPerKm,averageGpsAccuracyM:tracking?.averageGpsAccuracyM});
         const activity:Activity={id:award.activityId,exerciseId,amount:qty,unit:customUnit??exercise.unit,xp:award.sessionXp,sessionXp:award.sessionXp,growthXp:award.growthXp,durationSeconds,formScore:source==='camera' ? 0.85 : 1,weightKg:exercise.weighted?weight:undefined,source,...tracking,createdAt};
-        setData({...data,pet:award.pet,activities:[activity,...data.activities],profile:{...currentProfile,coins:award.coinsBalance,streak:award.streak,streakLastDate:dateKey(),lastWorkoutAt:createdAt},challenge:award.challenge});
+        const nextData={...data,pet:award.pet,activities:[activity,...data.activities.filter(item=>item.id!==activity.id)],profile:{...currentProfile,coins:award.coinsBalance,streak:award.streak,streakLastDate:dateKey(),lastWorkoutAt:createdAt},challenge:award.challenge};
+        await localStore.write(nextData);
+        setData(nextData);
         setCoach(`${petName} cheers: “That ${exercise.name.toLowerCase()} session made me stronger!” Tip: move smoothly and stop if you feel pain.`);
         setToast(`Server awarded +${award.growthXp} growth XP · +${award.coinsAwarded} coins`);
-      })().catch(()=>setToast('Cloud award could not be confirmed. Reconnect and try logging this activity again.'));
-      return;
+        return true;
+      }catch{setToast('Cloud award could not be confirmed. Your route stays on this device; reconnect and retry it.');return false;}
     }
+    const localId=requestId??id();
+    if(data.activities.some(activity=>activity.id===localId))return true;
     const ex=EXERCISES.find(e=>e.id===exerciseId)!; const weighted=ex.weighted?1+weight/Math.max(1,currentProfile.weightKg??65):1;
     const work=ex.unit==='km'?qty*20:ex.unit==='seconds'?qty/3:qty;
     const intensity=1; const form=source==='camera'?0.85:1;
@@ -114,16 +133,19 @@ export default function App() {
     const sessionXp=reward.sessionXp, growthXp=reward.growthXp;
     if(suspiciousJump)setToast('Weight jump detected. XP halved for safety.');
     const stats={...currentPet.stats}; for(const [s,w] of Object.entries(ex.feedsStats)) stats[s as PetStat]=clamp(stats[s as PetStat]+growthXp*GAME.xp.statGainPerXp*(w??0),0,100);
-    const activity:Activity={id:id(),exerciseId,amount:qty,unit:customUnit??ex.unit,xp:Math.round(sessionXp),sessionXp:Math.round(sessionXp),growthXp,durationSeconds,formScore:form,weightKg:ex.weighted?weight:undefined,source,...tracking,createdAt:new Date().toISOString()};
+    const activity:Activity={id:localId,exerciseId,amount:qty,unit:customUnit??ex.unit,xp:Math.round(sessionXp),sessionXp:Math.round(sessionXp),growthXp,durationSeconds,formScore:form,weightKg:ex.weighted?weight:undefined,source,...tracking,createdAt:new Date().toISOString()};
     const nextStreak=currentProfile.streakLastDate===dateKey()?currentProfile.streak:currentProfile.streak+1;
     const nextPet:Pet={...currentPet,stats,totalXp:currentPet.totalXp+growthXp,growthXp:currentPet.growthXp+growthXp,stage:stageForXp(currentPet.totalXp+growthXp),hunger:clamp(currentPet.hunger+growthXp*.5,0,100),lastActiveAt:new Date().toISOString(),alive:true,criticalUntil:undefined,diedAt:undefined};
     const challengeNext={...challenge,progress:challenge.progress+(challenge.exerciseId===exerciseId?qty:0)};
     const revivalComplete=challenge.kind==='revival'&&challengeNext.progress>=challengeNext.target;
     const finalPet=revivalComplete?{...nextPet,name:'Pip',stage:'Egg',totalXp:Math.max(0,Math.round(currentPet.totalXp*.1)),growthXp:0,alive:true,createdAt:new Date().toISOString()}:nextPet;
     if(revivalComplete)setToast('Revival challenge complete. A new Egg begins with a legacy spark.');
-    setData({...data,pet:finalPet,activities:[activity,...data.activities],profile:{...currentProfile,streak:nextStreak,streakLastDate:dateKey(),lastWorkoutAt:activity.createdAt,coins:currentProfile.coins+Math.floor(growthXp/GAME.coins.perGrowthXp)+(challengeNext.progress>=challengeNext.target&&challenge.kind==='daily'?25:0)},challenge:{...challengeNext,...(challengeNext.progress>=challengeNext.target?{completedAt:new Date().toISOString()}:{})}});
+    const nextData={...data,pet:finalPet,activities:[activity,...data.activities],profile:{...currentProfile,streak:nextStreak,streakLastDate:dateKey(),lastWorkoutAt:activity.createdAt,coins:currentProfile.coins+Math.floor(growthXp/GAME.coins.perGrowthXp)+(challengeNext.progress>=challengeNext.target&&challenge.kind==='daily'?25:0)},challenge:{...challengeNext,...(challengeNext.progress>=challengeNext.target?{completedAt:new Date().toISOString()}:{})}};
+    try{await localStore.write(nextData);}catch{setToast('This activity could not be saved to this device.');return false;}
+    setData(nextData);
     setCoach(`${petName} cheers: “That ${ex.name.toLowerCase()} session made me stronger!” Tip: move smoothly and stop if you feel pain.`);
     setToast(`+${growthXp} growth XP · +${Math.floor(growthXp/GAME.coins.perGrowthXp)} coins`);
+    return true;
   };
   const createProfile=()=>{
     if((age!==0&&(age<10||age>100))||(height!==0&&(height<100||height>230))||(bodyWeight!==0&&(bodyWeight<25||bodyWeight>250))||dailyStepTarget<100||dailyStepTarget>50000||preferredWorkoutDays.some(day=>day<0||day>6)){setToast('Check optional body details and your daily step goal (100–50,000).');return;}
@@ -196,9 +218,10 @@ export default function App() {
       <p className="safety-copy">Stop if you feel pain or dizziness. Take rest days as needed.</p>
     </section>;
   };
-  const latestRouteActivity=data.activities.find(activity=>activity.route?.length);
-  const latestSavedRoute=latestRouteActivity?.route?.map((point,index)=>({latitude:point.latitude,longitude:point.longitude,accuracy:point.accuracy??5,timestamp:point.timestamp??Date.parse(latestRouteActivity.createdAt)+index}))??[];
-  const renderMap=()=> <Page eyebrow="OUTSIDE COUNTS TOO" title="Take your training outdoors." text="Walk, run, or cycle with live GPS. Your route is filtered and saved locally on this device."><GpsActivity canTrack={Boolean(profile&&pet)} savedRoute={latestSavedRoute} onFinish={summary=>{logActivity(summary.activityId,summary.distanceKm,'gps',summary.durationSeconds,'km',{route:summary.route,averageSpeedKmh:summary.averageSpeedKmh,maxSpeedKmh:summary.maxSpeedKmh,paceSecondsPerKm:summary.paceSecondsPerKm,averageGpsAccuracyM:summary.averageAccuracyM,provenance:'device-gps'});}}/><section className="panel"><span className="eyebrow">ROUTE HISTORY</span>{data.activities.filter(a=>['run','walk','cycle'].includes(a.exerciseId)).slice(0,5).map(a=><div className="list-row" key={a.id}><span>{a.exerciseId} · {a.amount.toFixed(2)} {a.unit}<small>{a.durationSeconds ? `${Math.floor(a.durationSeconds/60)} min` : 'Duration unavailable'} · {a.provenance==='device-gps'?'Device GPS':'Legacy local activity'}</small></span><b>+{a.growthXp} XP</b></div>)}{!data.activities.some(a=>['run','walk','cycle'].includes(a.exerciseId))&&<p>No routes saved yet. Your first real GPS activity will appear here.</p>}</section></Page>;
+  const routeActivities=data.activities.filter(activity=>['run','walk','cycle'].includes(activity.exerciseId));
+  const selectedRouteActivity=routeActivities.find(activity=>activity.id===selectedRouteId)??routeActivities[0];
+  const latestSavedRoute=selectedRouteActivity?.route?.map((point,index)=>({latitude:point.latitude,longitude:point.longitude,accuracy:point.accuracy??5,timestamp:point.timestamp??Date.parse(selectedRouteActivity.createdAt)+index}))??[];
+  const renderMap=()=> <Page eyebrow="OUTSIDE COUNTS TOO" title="Take your training outdoors." text="OpenFreeMap streets and real GPS tracking. Guest routes stay on this device; connected routes save to your account."><GpsActivity key={auth.user?.id??'guest'} canTrack={Boolean(profile&&pet)} persistenceScope={auth.user?.id??'guest'} savedRoute={latestSavedRoute} onFinish={summary=>logActivity(summary.activityId,summary.distanceKm,'gps',summary.durationSeconds,'km',{route:summary.route,averageSpeedKmh:summary.averageSpeedKmh,maxSpeedKmh:summary.maxSpeedKmh,paceSecondsPerKm:summary.paceSecondsPerKm,averageGpsAccuracyM:summary.averageAccuracyM,provenance:'device-gps'},summary.requestId)}/><section className="panel"><span className="eyebrow">ROUTE HISTORY</span>{routeActivities.slice(0,10).map(activity=><button type="button" className="list-row gps-history-item" aria-pressed={selectedRouteActivity?.id===activity.id} onClick={()=>setSelectedRouteId(activity.id)} key={activity.id}><span>{activity.exerciseId} · {activity.amount.toFixed(2)} {activity.unit}<small>{activity.durationSeconds ? `${Math.floor(activity.durationSeconds/60)} min` : 'Duration unavailable'} · {activity.route?.length?'Recorded GPS route':'Route data unavailable'}</small></span><b>+{activity.growthXp} XP</b></button>)}{routeActivities.length===0&&<p>No routes saved yet. Find your location, then start a real GPS activity.</p>}</section></Page>;
   const renderBattle=()=>{if(!import.meta.env.DEV)return <Page eyebrow="BATTLES" title="Online battles are coming." text="Battle play is disabled until secure server validation is available."><div className="panel"><p>FitPet will enable battles when match actions, ratings, and rewards are calculated by the backend.</p></div></Page>;return <Page eyebrow="TRAINING BECOMES POWER" title="Your stats tell a story." text="Development-only seeded battle simulation."><div className="panel"><div className="battle-hero"><PetViewer species={pet?.species??'fox'} className="pet-viewer-battle"/><div><b>{pet?.name??'Your pet'}</b><p>Rating {profile?.rating??1000} · {pet?.stage??'Egg'}</p></div><span className="versus">VS</span><PetViewer species="bear" className="pet-viewer-battle"/><div><b>Seeded rival</b><p>Five local opponents</p></div></div><button className="button button-bright" disabled={!pet} onClick={runBattle}>Find opponent & fight</button></div>{battle&&<div className="panel"><span className="eyebrow">{battle.won?'VICTORY':'BATTLE COMPLETE'} · VS {battle.opponent.toUpperCase()}</span><h2>{battle.won?'Your training paid off.':'A close match. Train and try again.'}</h2>{battle.log.map((line,i)=><p className="list-row" key={i}>{line}</p>)}<div className="button-row"><button className="button button-soft" onClick={runBattle}>Rematch</button><button className="button button-soft" onClick={()=>nav('/profile')}>Leaderboard</button></div></div>}<div className="panel"><span className="eyebrow">LOCAL LEADERBOARD · PET RATING</span>{[['You',profile?.rating??1000],['Maya',1210],['Kavi',1140],['Arjun',990]].sort((a,b)=>Number(b[1])-Number(a[1])).map((r,i)=><p className="list-row" key={String(r[0])}><span>#{i+1} {r[0]} {r[0]==='You'?'· YOU ·':''}</span><b>{r[1]}</b></p>)}</div></Page>};
   const renderShop=()=>!import.meta.env.DEV?<Page eyebrow="COLLECTION" title="Your collection is getting ready." text="The cosmetic store will be available when cloud inventory and rewards are implemented."><div className="panel"><p>Your locally saved inventory is preserved. Production purchases are currently disabled.</p></div></Page>:<Page eyebrow="EARNED, NEVER BOUGHT" title="Make it yours." text="Development cosmetics. No item changes your pet's battle stats."><div className="coin-header">◉ {profile?.coins??0} coins</div><div className="shop-grid">{SHOP_ITEMS.map(item=><div className="panel shop-item" key={item.id}><div className="cosmetic-preview">{item.type==='color'?'🎨':item.type==='accessory'?'✨':item.type==='trail'?'✧':'☼'}</div><b>{item.name}</b><span>{item.price} coins · {item.type}</span><button className="button button-soft" onClick={()=>buy(item)}>{data.equippedItems[item.type as keyof typeof data.equippedItems]===item.id?'Equipped':data.inventory.includes(item.id)?'Equip':`Buy · ${item.price} ◉`}</button></div>)}</div></Page>;
   const renderProfile=()=> <Page eyebrow="YOUR JOURNEY" title="A little stronger each day." text={auth.mode==='account'?"Your profile and workout history stay on this device, with account details saved securely.":"Your guest profile, companion and workout history stay on this device."}>

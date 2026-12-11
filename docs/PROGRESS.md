@@ -1,26 +1,18 @@
-# FitPet build progress
+# FitPet milestone status
 
-## Current pointer
-**NEXT MILESTONE: M04 — server-owned progression integration checks**
+**Current focus:** real OpenStreetMap based GPS tracking with OpenFreeMap and MapLibre.
 
-The detailed phase plan, audit, evidence and blockers are maintained in FITPET_BUILD_PROGRESS.md.
-
-## Current status
-| Phase | Status | Remaining evidence |
+| Milestone | Status | Remaining evidence |
 |---|---|---|
-| M00 — Repository audit | COMPLETE | Repository architecture and limitations have been inspected and documented. |
-| M01 — Accounts and profile | IMPLEMENTED — NOT VERIFIED | Frontend, migration and Edge Function code exist. Google sign-in is omitted by user direction. Live Supabase email, reset, RLS tests and delete acceptance need project credentials and a running local/remote project. |
-| M02 — Fitness tracking | TESTED — DEVICE TEST PENDING | Pose logic, filtered GPS sessions, native Android step sensor and map fallback exist; no phone is attached. |
-| M03 — 3D pets | TESTED — DEVICE TEST PENDING | Six procedural GLBs render in browser onboarding, home and profile. Android, AR and skeletal-rig QA remain. |
-| M04 — Server progression | IN PROGRESS | Authenticated RPC integration plus SQL for server-calculated XP, pet stats, streaks, daily challenge coins and cosmetic purchases. Live Supabase migration/RLS acceptance remains. |
-| M05 — Battles and AR | NOT STARTED | Server combat engine, persisted matches, real models and device-aware AR fallback. |
-| M06 — Nearby players and leaderboards | NOT STARTED | Explicit opt-in presence and server-ranked real users. |
-| M07 — OpenAI coach | NOT STARTED | Secure backend AI service and validated tools. |
-| M08 — UI redesign | TESTED — DEVICE TEST PENDING | Dashboard, guest/account screens and 3D pet surfaces were smoke-checked in browser; phone review remains. |
-| M09 — QA and deployment | IN PROGRESS | 17 unit tests, GLB validation, zero-vulnerability audit, browser smoke checks and Android debug build pass; database/device/deployment checks remain. |
+| M00 — Repository audit | COMPLETE | Current feature audit and task list are in `IMPLEMENTATION_AUDIT.md`. |
+| M01 — Accounts and profile | IMPLEMENTED — NOT VERIFIED | Supabase credentials and live database are not configured. Google sign-in is intentionally omitted. |
+| M02 — Fitness and GPS | IMPLEMENTED — DEVICE/DATABASE TEST PENDING | GPS map, tracking, route metrics, route history, local recovery, and cloud RPC source are implemented; database and real-phone acceptance remain. |
+| M03 — 3D pets | PARTIAL — DEVICE TEST PENDING | Six bundled models render; Android/AR and rig quality need review. |
+| M04 — Server progression/shop foundation | PARTIAL — DATABASE TEST PENDING | Progression and purchase RPC SQL exist; the cloud shop and equipment flow are not wired. |
+| M05 — Battles and AR | NOT IMPLEMENTED | No production matchmaking or verified match results. |
+| M06 — Nearby players and leaderboards | NOT IMPLEMENTED | No real presence, invitations, or server ranking. |
+| M07 — AI coach | NOT IMPLEMENTED | Coach output is local template text. |
+| M08 — UI adaptation | PARTIAL — DEVICE REVIEW PENDING | Supplied visual direction is applied, but all screens still need responsive/accessibility review. |
+| M09 — QA and deployment | IN PROGRESS | See `TEST_REPORT.md`; database, phone, and production deployment checks remain. |
 
-## Existing working features to preserve
-Manual workout logging, local guest persistence, current XP formula and caps, stat growth, pet stages/care, daily challenges, cosmetics, safety copy, MediaPipe local assets, and responsive routing.
-
-## Known demo limitations
-Camera counting still needs phone validation, background GPS/step collection is limited, battles and shop remain production-gated, and the coach is a local template. These must not be described as finished integrations.
+Do not describe the application as production-ready until the outstanding service and device checks pass. See `FITPET_BUILD_PROGRESS.md` for milestone detail.
