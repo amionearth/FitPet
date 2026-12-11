@@ -600,10 +600,10 @@
       font-weight: 700;
     }
 
-    /* Scroll to Top Button */
+    /* Scroll to Top Button (mid bottom) */
     .scroll-top-btn {
       position: fixed;
-      right: 22px;
+      left: 50%;
       bottom: 22px;
       z-index: 60;
       width: 50px;
@@ -619,19 +619,19 @@
       cursor: pointer;
       box-shadow: 0 10px 28px rgba(212, 246, 87, 0.45);
       opacity: 0;
-      transform: translateY(16px) scale(0.9);
+      transform: translateX(-50%) translateY(16px) scale(0.9);
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     .scroll-top-btn.show {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateX(-50%) translateY(0) scale(1);
       pointer-events: auto;
     }
 
     .scroll-top-btn:hover {
-      transform: translateY(-3px) scale(1.06);
+      transform: translateX(-50%) translateY(-3px) scale(1.06);
       box-shadow: 0 14px 36px rgba(212, 246, 87, 0.7);
     }
 
@@ -898,11 +898,11 @@
   <section id="rep-pro" class="container">
     <div class="section-head reveal">
       <div>
-        <span class="pill-badge lav" style="margin-bottom: 10px;">Project 02 • Rep Pro Brief</span>
+        <span class="pill-badge lav" style="margin-bottom: 10px;">Project 02 • Rep Pro — Judge Pitch</span>
         <h2><a href="#rep-pro">Rep Pro — Reps in rivalry</a></h2>
       </div>
       <p>
-        Sign in, find a rival or share a room code, tap <strong>Ready</strong> together, and race the 30, 60, or 90-second push-up clock.
+        A camera-based push-up duel for people who find ordinary exercise a little too peaceful — because “I’m going to work out someday” is a lot less convincing when your rival is already at 14 reps.
       </p>
     </div>
 
@@ -917,54 +917,48 @@
 
     <div class="bento">
       <div class="ui-card card-lavender span-7 reveal">
-        <div class="feature-icon">🛡️</div>
-        <h3>On-Device MediaPipe Pose Landmarker Lite</h3>
-        <p style="margin-bottom: 14px;">
-          Combines elbow angles, a side-on plank check, and shoulder travel to count clean push-ups and reject arm-only movement.
-          Camera permission is requested only when you tap <strong>Enable camera</strong>, and <strong>camera video is never sent to opponents</strong>.
+        <div class="feature-icon">🥊</div>
+        <h3>Ready Up &amp; Race the Clock (30 / 60 / 90s)</h3>
+        <p style="margin-bottom: 12px;">
+          Sign in, find a rival or invite one with a room code, choose a 30, 60, or 90-second round, and get into position. Both players tap <strong>Ready Up</strong> to start the countdown. Scores update live during the duel; at zero, counting stops and the winner appears with the final score.
         </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <a class="link-pill dark" href="https://rep-pro-kochi.onrender.com/" target="_blank" rel="noopener noreferrer">
-            Rep Pro — Reps in rivalry ↗
-          </a>
-          <a class="link-pill dark" href="https://github.com/doyaldadu2/rep-pro-kochi" target="_blank" rel="noopener noreferrer">
-            GitHub Repo ↗
-          </a>
-        </div>
+        <p style="font-weight: 700;">
+          If your friend does 14 and you do 13, Rep Pro announces the result — turning push-ups into another thing you can lose at online.
+        </p>
       </div>
 
       <div class="ui-card card-dark span-5 reveal">
-        <div class="feature-icon">⚡</div>
-        <h3>Matchmaking, Rooms &amp; Leaderboards</h3>
+        <div class="feature-icon">📸</div>
+        <h3>On-Device MediaPipe Pose Landmarker Lite</h3>
         <p style="margin-bottom: 10px;">
-          Pair with the next signed-in player via <strong>Find a Rival</strong> or create/join <strong>PeerJS room codes</strong> for direct score duels.
+          Estimates shoulders, elbows, hips, and ankles on your device. Rep Pro applies tuned movement rules — elbow angle, side-on body alignment, shoulder travel, and a short cooldown — to count clean reps.
         </p>
         <p style="font-size: 0.88rem; color: var(--muted);">
-          Stack: HTML/CSS/JS • Node.js • Supabase Auth (Email + Google) • PeerJS • Deployed on Render.
+          Opponents receive scores and game events only — never camera video.
         </p>
       </div>
 
       <div class="ui-card card-dark span-4 reveal">
-        <div class="feature-icon">⏱️</div>
-        <h3>30 / 60 / 90s Timed Rounds</h3>
+        <div class="feature-icon">🏆</div>
+        <h3>PeerJS Rooms &amp; League Tiers</h3>
         <p>
-          Countdown starts when both players tap Ready, stops counting at zero, and crowns the winner with final scores.
+          PeerJS carries ready status, scores, and round completion over short room codes or live matchmaking. Wins advance you through <strong>Evergreen Rookie</strong>, <strong>Snow Sprinter</strong>, <strong>Aurora Ace</strong>, and <strong>North Star</strong>.
         </p>
       </div>
 
       <div class="ui-card card-dark span-4 reveal">
-        <div class="feature-icon">🏋️</div>
-        <h3>Practice &amp; League Wins</h3>
+        <div class="feature-icon">⚙️</div>
+        <h3>Lean Stack &amp; Render Demo</h3>
         <p>
-          Practice mode runs locally without affecting league standings; completed online duels count toward weekly &amp; all-time leaderboards and levels.
+          Built in VS Code with Codex using vanilla <strong>HTML, CSS, and JavaScript</strong>, a <strong>Node.js</strong> backend + API, and <strong>Supabase Auth</strong> session checks — deployed to <strong>Render</strong> so local builds can even match with the live site.
         </p>
       </div>
 
       <div class="ui-card card-pink span-4 reveal">
-        <div class="feature-icon">🔐</div>
-        <h3>Supabase Auth + Google Sign-In</h3>
+        <div class="feature-icon">🧪</div>
+        <h3>Hackathon Prototype Roadmap</h3>
         <p>
-          Protected profile, score, and matchmaking APIs verify each signed-in Supabase session, supporting email/password and Google OAuth.
+          Honest about next steps: the current matchmaking queue lives in server memory, hosted storage is ephemeral, and scores are client-reported. Public competition would add persistent shared storage and server-side score validation.
         </p>
       </div>
     </div>
